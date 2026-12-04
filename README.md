@@ -104,7 +104,6 @@ A step-by-step process for creating a pack for all 8 survivors using this utilit
 
 1. **Initialization:** Run the script, select option **`2` (Create folders)**, enter the name of the character being ported, and type `Everyone`.
 2. **Preparing source files:** Place the decompiled files (`.smd`/`.dmx`, `.qci`, and one configured master `.qc` file) into the `Decompiled/Worldmodel` and `Decompiled/Viewmodel` directories. 
-* *Note: Ensure that the `$modelname` path in the master `.qc` file points to the correct folder within your project.*
 3. **QC Replication:** Go to **`4` (Mod management menu)**, then select **`2` (Modify .qc)**. Choose the master file and specify the animation source (donor). Delete the original master `.qc` file to prevent it from duplicating the newly generated file.
 4. **Compiling models:** Select **`3` (Compile all models in the folder)**. The compiler will build the models (`.mdl`, `.vvd`, `.vtx`) into the game's `left4dead2/models` directory; once finished, move them into the corresponding `models` folders for each of your sub-projects. 5. **Textures and HUD:** Place the compiled textures (`.vtf`, `.vmt`) and icons into the `materials` folders within each of the 8 sub-projects.
 6. **Packaging into VPK:** Press **`1` (Compile into VPK)**. The script will pack all 8 mods and automatically place them into your game's `addons` folder.

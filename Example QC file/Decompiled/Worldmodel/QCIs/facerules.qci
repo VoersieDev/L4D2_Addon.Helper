@@ -1,0 +1,70 @@
+/*
+	VoersieDEV's version not really changed the Toppi's version of face flexes. 
+	I'M BEGGING YOU TO NOT PRAISE ME, SINCE FIRST IDEA AND VERSION WAS TOPPI'S, NOT MINE!!!
+	
+	Anyway, these custom face flexes rules still aim to be more suitable for anime-style models and
+	reduce empty flex controllers that is often found on alot of anime-style ports.
+	
+	VoersieDEV(me) only ADDED one face flex rule(mouthbite) which you will need to find or create from 
+	scratch that aim to not get "mouth opened for no reason" face flexes bugs at all.
+	
+	Required flexes:
+        flexpair:
+            browsad, browup, browangry, eyeblink, mouthA,mouthE,mouthO,mouthsmile, mouthsad
+        flex:
+            mouth_surprised, mouthbite
+*/
+// === EYELID CONTROLS ===
+flexcontroller eyelid right_lid_raiser left_lid_raiser  // Raiser is an empty controller but it is required as a "balancer" for closer
+flexcontroller eyelid right_lid_closer left_lid_closer
+flexcontroller eyelid blink
+
+// === BROW CONTROLS ===
+flexcontroller brow right_inner_raiser left_inner_raiser
+flexcontroller brow right_outer_raiser left_outer_raiser
+flexcontroller brow right_lowerer left_lowerer
+
+// === MOUTH / EXPRESSION CONTROLS ===
+flexcontroller mouth right_upper_raiser left_upper_raiser
+flexcontroller mouth right_corner_puller left_corner_puller
+flexcontroller mouth right_corner_depressor left_corner_depressor
+
+// === PHONEME / MOUTH SHAPES ===
+flexcontroller phoneme right_puckerer left_puckerer
+flexcontroller phoneme range 0 2 right_funneler left_funneler
+flexcontroller phoneme right_stretcher left_stretcher
+flexcontroller phoneme range 0 2.0 jaw_drop
+flexcontroller phoneme bite
+
+// ============================================== FACE RULES ==============================================
+
+// NOTE: This can be non-flexpair but considering Bill and sometimes Francis have one eye closed
+%eyeblinkR = (right_lid_closer + blink * (1 - right_lid_closer)) * (1 - right_lid_raiser * 0.4)
+%eyeblinkL = (left_lid_closer + blink * (1 - left_lid_closer)) * (1 - left_lid_raiser * 0.4)
+%browsadL = left_inner_raiser * (1 - left_lowerer)
+%browsadR = right_inner_raiser * (1 - right_lowerer)
+%browangryL = left_lowerer * (1 - left_inner_raiser)
+%browangryR = right_lowerer * (1 - right_inner_raiser)
+%browupL = max(left_outer_raiser, left_inner_raiser)
+%browupR = max(right_outer_raiser, right_inner_raiser)
+
+// A E I O U (U is not ruled out because O is already suffice, same goes with I)
+%mouthAL = jaw_drop * 0.3 + left_stretcher * 0.3
+%mouthAR = jaw_drop * 0.3 + right_stretcher * 0.3
+%mouthEL = left_stretcher * 0.6
+%mouthER = right_stretcher * 0.6
+%mouthOL = left_funneler * 0.5 + left_puckerer * 0.25
+%mouthOR = right_funneler * 0.5 + right_puckerer * 0.25
+%mouthsmileL = left_corner_puller * (1 - left_corner_depressor)
+%mouthsmileR = right_corner_puller * (1 - right_corner_depressor)
+%mouthsadL = left_corner_depressor + left_upper_raiser * 0.5
+%mouthsadR = right_corner_depressor + right_upper_raiser * 0.5
+
+// It is recommended to adjust the float value for jaw_drop as Mouth A also influence it therefor it can lead to very wide open mouth!
+%mouthsurprised = jaw_drop * 0.3
+/*
+	VoersieDEV added mouth bite animation to reduce or even fix completely 
+	an "opened mouth for no reason" bug. VoersieDEV tested it and it helped... Maybe.
+	Still unsure.
+*/
+%mouthbite = bite * 0.5

@@ -33,7 +33,8 @@ The script handles folder hierarchy creation, `addoninfo.txt` generation, batch 
 
 ## Installation and Setup
 
-1. Download the script and place it in a folder of your choice. 2. Run the script for the first time:
+1. Download the script and place it in a folder of your choice.
+2. Run the script for the first time:
 ```bash
 python AddonHelper.py
 ```

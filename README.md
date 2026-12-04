@@ -58,15 +58,15 @@ python AddonHelper.py
 
 ## Project Structure
 
-When creating a new mod (for example, the character `Koleda` replacing `Zoey`), the script automatically sets up the following hierarchy within `modsPath`:
+When creating a new mod (for example, the character `Miku` replacing `Zoey`), the script automatically sets up the following hierarchy within `modsPath`:
 
 ```text
-Koleda_Zoey/
+Miku_Zoey/
 ├── Decompiled/                 # Folder for your source files (.smd, .dmx, .qc, .qci)
 │   ├── Viewmodel/              # Source files for first-person arms
 │   └── Worldmodel/             # Source files for the third-person character model
 ├── HUD/                        # Source files for UI icons
-├── KoledaZoey/                 # Target folder for VPK compilation
+├── MikuZoey/                 # Target folder for VPK compilation
 ├── addoninfo.txt           # Pre-filled add-on description file
 ├── materials/
 │   └── vgui/               # Place finished VTF/VMT icons here
@@ -76,7 +76,7 @@ Koleda_Zoey/
 └── arms/           # Compiled arm model goes here
 ```
 
-> **💡 `Everyone` Mode:** If you specify `Everyone` as the character to be replaced, the script will automatically generate 8 separate subfolders (e.g., `KoledaNick`, `KoledaRochelle`, `KoledaCoach`, etc.), each with its own `addoninfo.txt` file, covering all survivors from both L4D1 and L4D2.
+> **💡 `Everyone` Mode:** If you specify `Everyone` as the character to be replaced, the script will automatically generate 8 separate subfolders (e.g., `MikuNick`, `MikuRochelle`, `MikuCoach`, etc.), each with its own `addoninfo.txt` file, covering all survivors from both L4D1 and L4D2.
 
 ---
 

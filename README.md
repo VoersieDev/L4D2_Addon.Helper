@@ -1,14 +1,11 @@
 # L4D2 Addon.Helper
 
-**[Version] 1.0.0**
-
-**[Python] 3.6+**
-
-**[Game] LEFT 4 DEAD 2**
-
+**[Version] 1.1.0**  
+**[Python] 3.6+ (or Standalone .exe)**  
+**[Game] LEFT 4 DEAD 2**  
 **[Platform] WINDOWS**
 
-**L4D2 Addon.Helper** is a Python-based console utility designed to automate the routine steps involved in porting survivor models into **Left 4 Dead 2**.
+**L4D2 Addon.Helper** automates porting survivor models into **Left 4 Dead 2**. For detailed documentation, structure, and usage instructions of version 1.1.0, please refer to the project repository.
 
 The script handles folder hierarchy creation, `addoninfo.txt` generation, batch adaptation of `.qc` files for all characters, model compilation, and packaging the finished mods into `.vpk` files—with an option to automatically move them into the game directory.
 
@@ -25,19 +22,15 @@ The script handles folder hierarchy creation, `addoninfo.txt` generation, batch 
 
 ## Requirements
 
-* **Python 3.x** (uses only standard libraries; no `pip` dependencies required).
 * **Left 4 Dead 2** with the **Left 4 Dead 2 Authoring Tools** installed via Steam (required for the `vpk.exe` and `studiomdl.exe` utilities).
-* **Windows** OS (relies on `os.startfile` and Windows-specific executable paths).
+* **Windows** OS (relies on Windows-specific executable paths).
 
 ---
 
 ## Installation and Setup
 
 1. Download the script and place it in a folder of your choice.
-2. Run the script for the first time:
-```bash
-python AddonHelper.py
-```
+2. Run the script for the first time
 3. Upon its first execution, the program will not find a configuration file; it will automatically create a **`config.json`** template in the same directory as the script and then exit.
 4. Open `config.json` and specify your actual paths:
 
@@ -57,6 +50,7 @@ python AddonHelper.py
 | **`Author`** | Your nickname. This is automatically inserted into the `addonauthor` field when generating `addoninfo.txt`. |
 | **`YourStudioMDL`** | The name of the compiler executable file located in the game's `bin` folder. The default is `studiomdl.exe`, but custom compilers (e.g., `nekomdl.exe`) are also supported. | ---
 
+5. On another run, script will check for updates. Latest update: 1.1.0
 ## Project Structure
 
 When creating a new mod (for example, the character `Miku` replacing `Zoey`), the script automatically sets up the following hierarchy within `modsPath`:
@@ -68,16 +62,16 @@ Miku_Zoey/
 │   └── Worldmodel/             # Source files for the third-person character model
 ├── HUD/                        # Source files for UI icons
 ├── MikuZoey/                 # Target folder for VPK compilation
-├── addoninfo.txt           # Pre-filled add-on description file
-├── materials/
-│   └── vgui/               # Place finished VTF/VMT icons here
-└── models/
+│   ├── addoninfo.txt           # Pre-filled add-on description file
+│   ├── materials/
+│   │   └── vgui/               # Place finished VTF/VMT icons here
+├── models/
 ├── survivors/          # Compiled world model goes here
-└── weapons/
-└── arms/           # Compiled arm model goes here
+├── weapons/
+│   └── arms/           # Compiled arm model goes here
 ```
 
-> **💡 `Everyone` Mode:** If you specify `Everyone` as the character to be replaced, the script will automatically generate 8 separate subfolders (e.g., `MikuNick`, `MikuRochelle`, `MikuCoach`, etc.), each with its own `addoninfo.txt` file, covering all survivors from both L4D1 and L4D2.
+> **💡 `Everyone` Mode & Display Names:** Spaces in character names (e.g., `Luna Snow`) are preserved for `addoninfo.txt` titles while stripped for folder and script paths (`LunaSnow`). If you specify `Everyone` as the character to be replaced, the script automatically generates 8 survivor subfolders (e.g., `LunaSnowNick`, `LunaSnowRochelle`, etc.) plus a dedicated **`{CharName}Materials`** folder (each with its own `addoninfo.txt`) so shared textures can be packed into a separate `.vpk`.
 
 ---
 
@@ -94,8 +88,10 @@ Miku_Zoey/
 * **`2` — Modify .qc for "Everyone" Type Mods:**
 * Locates the master `.qc` file in the `Decompiled` folder and identifies its type (`Viewmodel` or `Worldmodel`) based on the folder name. 
 * Prompts for the name of the "donor" survivor (the character whose skeleton/animations are used in the master file). 
-* Generates **8 complete `.qc` files**—one for each character—by automatically updating paths in `$modelname`, mesh names in `$model`, `v_arms_` prefixes, and references to animation files (e.g., `$include "ModName.qci"` or `"Name.qci"`). * **`3` — Compile all models in the folder:** Recursively finds all `.qc` files within the `Decompiled` folder and compiles them one by one using the `studiomdl` tool (as specified in the config) with the `-nop4` flag (files are compiled directly into the game's `left4dead2/models` directory).
-* **`4` — Select mod:** Scans the `modsPath` and allows you to choose any existing project formatted as `Character_Survivor`.
+* Generates **8 complete `.qc` files**—one for each character—by automatically updating paths in `$modelname`, mesh names in `$model`, `v_arms_` prefixes, and references to animation files (e.g., `$include "ModName.qci"` or `"Name.qci"`).
+* **`3` — Compile all models in the folder:** Recursively compiles `.qc` files via `YourStudioMDL` and **automatically moves** output files (`.mdl`, `.vvd`, `.vtx`, `.phy`) from `left4dead2/models` directly into the project's survivor or arm/weapon folders.
+* **`4` — Generate VMT files:** Automatically creates `.vmt` materials via `Patch` (including shared base files) with presets for **Standard** (Skin, Cloth, Metal) and **Anime** ($HalfLambert) styles.
+* **`5` — Select mod:** Scans the `modsPath` and allows you to choose any existing project formatted as `Character_Survivor`.
 
 ---
 
@@ -106,6 +102,6 @@ A step-by-step process for creating a pack for all 8 survivors using this utilit
 1. **Initialization:** Run the script, select option **`2` (Create folders)**, enter the name of the character being ported, and type `Everyone`.
 2. **Preparing source files:** Place the decompiled files (`.smd`/`.dmx`, `.qci`, and one configured master `.qc` file) into the `Decompiled/Worldmodel` and `Decompiled/Viewmodel` directories. 
 3. **QC Replication:** Go to **`4` (Mod management menu)**, then select **`2` (Modify .qc)**. Choose the master file and specify the animation source (donor). Delete the original master `.qc` file to prevent it from duplicating the newly generated file.
-4. **Compiling models:** Select **`3` (Compile all models in the folder)**. The compiler will build the models (`.mdl`, `.vvd`, `.vtx`) into the game's `left4dead2/models` directory; once finished, move them into the corresponding `models` folders for each of your sub-projects.
-5. **Textures and HUD:** Place the compiled textures (`.vtf`, `.vmt`) and icons into the `materials` folders within each of the 8 sub-projects.
-6. **Packaging into VPK:** Press **`1` (Compile into VPK)**. The script will pack all 8 mods and automatically place them into your game's `addons` folder.
+4. **Compiling models:** Choose **`3` (Compile all models in the folder)** to build models and have the script auto-sort them into project sub-folders.
+5. **Textures and HUD:** Add compiled `.vtf` textures and HUD icons (or utilize the **VMT Generator**), placing shared character textures into the `{CharName}Materials` folder for `Everyone` packs.
+6. **Packaging into VPK:** Select **`1` (Compile to VPK)** to pack all survivor mods and the shared `{CharName}Materials` add-on directly into your game's `addons` directory.

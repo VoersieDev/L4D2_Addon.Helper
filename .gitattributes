@@ -1,1 +1,2 @@
 *.qc linguist-detectable=false
+*.qc linguist-generated=true

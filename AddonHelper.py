@@ -1,4 +1,4 @@
-# Version: 1.1.0
+# Version: 1.1.2
 
 import os
 import shutil
@@ -15,8 +15,8 @@ L4D2 Addon.Helper
 © VoersieDEV
 """
 
-VERSION = "1.1.0"
-username = os.getenv("USERNAME")    # DO NOT TOUCH THIS
+VERSION = "1.1.2"
+username = os.getenv("USERNAME", "User")  # DO NOT TOUCH THIS
 
 SURVIVORS_DATA = {
     "Nick": {"world": "gambler", "view": "gambler_new"},
@@ -28,20 +28,19 @@ SURVIVORS_DATA = {
     "Louis": {"world": "manager", "view": "louis"},
     "Francis": {"world": "biker", "view": "francis"}
 }
-VPK_PATH = ""
-L4D2ADDONS_PATH = ""
-L4D2_PATH = ""
-MODS_PATH = ""
+VPK_PATH = Path()
+L4D2ADDONS_PATH = Path()
+L4D2_PATH = Path()
+MODS_PATH = Path()
 AUTHOR = ""
 COMPILER = ""
-STUDIOMDL_PATH = ""
-CONFIG = {}
-BASE_DIR = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent
+STUDIOMDL_PATH = Path()
+BASE_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 
-charName = None # DO NOT TOUCH THIS
-charNameDisplay = None # THIS EITHER
-replaceName = None # NOT EVEN THIS
-folderName = None # AND THIS ALSO IS FORBIDDEN TO BE TOUCHED
+charName = None  # DO NOT TOUCH THIS
+charNameDisplay = None  # THIS EITHER
+replaceName = None  # NOT EVEN THIS
+folderName = None  # AND THIS ALSO IS FORBIDDEN TO BE TOUCHED
 
 # Helper functions under the hood
 
@@ -55,7 +54,7 @@ def checkUpdates():
             if latestVersion and latestVersion != VERSION:
                 print(f"[UPDATE] New version available: v{latestVersion} (Current: v{VERSION})")
                 print(f"[UPDATE] Download: {data.get('html_url')}\n")
-            else: 
+            else:
                 print(f"[UPDATE] You are up-to-date! (Current version: v{VERSION})")
     except Exception:
         pass
@@ -63,85 +62,94 @@ def checkUpdates():
 def clearConsole():
     os.system("cls" if os.name == "nt" else "clear")
 
-def backToMenu():
-    input("\nPress Enter to continue")
+def pauseAndClear(targetName="menu"):
+    input("\nPress Enter to continue...")
     clearConsole()
-    print("\nReturning to menu...")
-    time.sleep(1)
+    print(f"\nReturning to {targetName}...")
+    time.sleep(0.7)
     clearConsole()
 
-def backToModMenu():
-    input("\nPress Enter to continue")
-    clearConsole()
-    print("\nReturning to mod menu...")
-    time.sleep(1)
-    clearConsole()
-    
-clearConsole()
+def getProjectInfo(targetFolderName=None):
+    nameToParse = targetFolderName or folderName
+    charRaw, replaceRaw = nameToParse.split("_", 1)
+    charClean = charRaw.replace(" ", "")
+    replaceClean = replaceRaw.replace(" ", "")
+    isEveryone = replaceClean.lower() == "everyone"
+    return charClean, replaceClean, isEveryone
 
 # Config loading
 
 def loadConfig(configFile="config.json"):
-    global CONFIG, MODS_PATH, VPK_PATH, L4D2ADDONS_PATH, AUTHOR, COMPILER, STUDIOMDL_PATH, L4D2_PATH
+    global MODS_PATH, VPK_PATH, L4D2ADDONS_PATH, AUTHOR, COMPILER, STUDIOMDL_PATH, L4D2_PATH
     # Could probably do without globals, but whatever. Will keep it as long as it works)
 
-    fullPath = Path(configFile) if Path(configFile).is_absolute() else BASE_DIR / configFile # Could probably shorten this, but whatever
+    fullPath = Path(configFile) if Path(
+        configFile).is_absolute() else BASE_DIR / configFile  # Could probably shorten this, but whatever
     print(f"[INFO] Loading configuration from {fullPath}...")
 
+    defaultConfig = {
+        "modsPath": f"C:/Users/{username}/Documents/L4D2_Mods",
+        "L4D2Path": "C:/Program Files (x86)/Steam/steamapps/common/Left 4 Dead 2",
+        "Author": "default",
+        "YourStudioMDL": "studiomdl.exe"
+    }
+    # I DIDN'T MAKE YOURSTUDIOMDL FOR NOTHING!!!! I PERSONALLY USE nekomdl.exe, THAT'S WHY I ADDED THIS UNIQUE SOLUTION
     try:
-        CONFIG = json.loads(fullPath.read_text(encoding="utf-8"))
-        MODS_PATH = Path(CONFIG["modsPath"])
-        L4D2_PATH = Path(CONFIG["L4D2Path"])
+        configData = json.loads(fullPath.read_text(encoding="utf-8"))
+        for key in defaultConfig:
+            if key not in configData:
+                raise KeyError(f"Missing required key: '{key}'")
+
+        MODS_PATH = Path(configData["modsPath"])
+        L4D2_PATH = Path(configData["L4D2Path"])
         VPK_PATH = L4D2_PATH / "bin" / "vpk.exe"
         L4D2ADDONS_PATH = L4D2_PATH / "left4dead2" / "addons"
-        AUTHOR = CONFIG["Author"]
-        COMPILER = CONFIG["YourStudioMDL"]
+        AUTHOR = configData["Author"]
+        COMPILER = configData["YourStudioMDL"]
         STUDIOMDL_PATH = L4D2_PATH / "bin" / COMPILER
 
         print("[SUCCESS] Configuration loaded successfully.")
         return True
 
     except FileNotFoundError:
-        print(f"[WARNING] Configuration file not found: {fullPath}. After creating the file, the script must be RESTARTED")
-        defaultConfig = {
-            "modsPath": f"C:/Users/{username}/Documents/L4D2_Mods",
-            "L4D2Path": "C:/Program Files (x86)/Steam/steamapps/common/Left 4 Dead 2",
-            "Author": "default",
-            "YourStudioMDL": "studiomdl.exe"
-        }
+        print(f"[WARNING] Configuration file not found: {fullPath}. Creating default config...")
         fullPath.write_text(json.dumps(defaultConfig, indent=4, ensure_ascii=False), encoding="utf-8")
-        # I DIDN'T MAKE YOURSTUDIOMDL FOR NOTHING!!!! I PERSONALLY USE nekomdl.exe, THAT'S WHY I ADDED THIS UNIQUE SOLUTION
+        print("[INFO] Please configure config.json and RESTART the script.")
         return False
 
-    except json.JSONDecodeError as e:
-        print(f"[ERROR] JSON syntax error in configuration file: {e}")
+    except (json.JSONDecodeError, KeyError) as e:
+        print(f"[ERROR] Configuration file error: {e}")
         return False
 
     except Exception as e:
         print(f"[ERROR] Unexpected error while loading configuration: {e}")
         return False
 
+def validateEnvironment():
+    if not loadConfig():
+        print("[ERROR] Configuration file was not loaded. Read the error above.")
+        sys.exit(1)
+
+    if not MODS_PATH.exists():
+        print("[INFO] Mods folder not found. Creating again...")
+        MODS_PATH.mkdir(parents=True, exist_ok=True)
+
+    checks = [
+        (L4D2ADDONS_PATH, "Left 4 Dead 2 addons folder not found. Check 'L4D2Path' in config.json."),
+        (VPK_PATH, "vpk.exe not found. Ensure L4D2 Authoring Tools are installed."),
+        (STUDIOMDL_PATH, f"{COMPILER} not found at {STUDIOMDL_PATH}. Check 'YourStudioMDL' in config.json.")
+    ]
+
+    for pathObj, errMsg in checks:
+        if not pathObj.exists():
+            print(f"[ERROR] {errMsg}")
+            sys.exit(1)
+
 # Menu
 
 def main():
-    global folderName
-
-    if not loadConfig():
-        print("[ERROR] Configuration file was not loaded. Read the error above.")
-        sys.exit()
-    if not MODS_PATH.exists():
-        print("[ERROR] Mods folder is not found. Creating again...")
-        MODS_PATH.mkdir(parents=True, exist_ok=True)
-    if not L4D2ADDONS_PATH.exists():
-        print("[ERROR] Did you even install Left 4 Dead 2? If yes, then check if you set up config.json correctly")
-        sys.exit()
-    if not VPK_PATH.exists():
-        print("[ERROR] vpk.exe is not found. Check if you installed Left 4 Dead 2 Authoring Tools and if you set up config.json correctly")
-        sys.exit()
-    if not STUDIOMDL_PATH.exists():
-        print(f"[ERROR] {COMPILER} is not found at {STUDIOMDL_PATH}. Check if you set up config.json correctly.")
-        sys.exit()
-
+    clearConsole()
+    validateEnvironment()
     checkUpdates()
 
     while True:
@@ -161,70 +169,66 @@ def main():
         0 - Exit
         """)
 
-        if not folderName:
-            pass
-        else:
-            print(f"        Current project: {folderName}")
+        if folderName:
+            print(f"        Current project: {folderName}\n")
 
-        menuChoice = input()
+        menuChoice = input("> ").strip()
+        clearConsole()
 
-        if menuChoice == "1":
-            clearConsole()
-            lookUp()
-        elif menuChoice == "2":
-            clearConsole()
-            createFolders()
-        elif menuChoice == "3":
-            clearConsole()
-            changeNames()
-        elif menuChoice == "4":
-            clearConsole()
-            modMenu()
+        actions = {
+            "1": lookUp,
+            "2": createFolders,
+            "3": changeNames,
+            "4": modMenu
+        }
+
+        if menuChoice in actions:
+            actions[menuChoice]()
         elif menuChoice == "0":
             clearConsole()
             print("Bye-bye!")
-            time.sleep(1)
+            time.sleep(0.7)
             clearConsole()
             break
         else:
             clearConsole()
-            print("\nYou messed something up. Try again.")
+            print("\n[WARNING] You messed something up. Try again.")
 
 # Look-up
 
 def lookUp():
-    print(f"""
-    Survivor names look-up sheet:
-
-    L4D2:
-
-    Nick = Nick/Gambler
-    Rochelle = Rochelle/Producer
-    Coach = Coach
-    Ellis = Ellis/Mechanic
-
-    L4D1:
-
-    Bill = Bill/Namvet
-    Zoey = Zoey/Teenangst
-    Louis = Louis/Manager
-    Francis = Francis/Biker
+    print("""
+        Survivor names look-up sheet:
     
-    To create a mod replacing everyone, type "Everyone"
+        L4D2:
+    
+        Nick = Gambler
+        Rochelle = Producer
+        Coach = Coach
+        Ellis = Mechanic
+    
+        L4D1:
+    
+        Bill = Namvet
+        Zoey = Teenangst
+        Louis = Manager
+        Francis = Biker
+    
+        To create a mod replacing everyone, type "Everyone"
     """)
 
-    backToMenu()
+    pauseAndClear("menu")
 
 # Folder creation
 
-def generateAddonInfo(targetDir, charName, targetSurvivor): 
+def generateAddonInfo(targetDir, displayCharName, targetSurvivor):
     addonInfoPath = Path(targetDir) / "addoninfo.txt"
     desc = f"Shared materials for {charName}. Created by {AUTHOR}" if targetSurvivor == "Shared Materials" else f"{charName} replaces {targetSurvivor.replace('as ', '')}. Created by {AUTHOR}"
 
     content = f'''"AddonInfo"
 {{
     addonSteamAppID         550
-    addontitle "{charName} {targetSurvivor}" 
+    addontitle "{displayCharName} {targetSurvivor}" 
     addonversion 1.0
     addontagline "survivors"
     addonauthorSteamID ""
@@ -249,247 +253,192 @@ def generateAddonInfo(targetDir, charName, targetSurvivor):
 
     addonInfoPath.write_text(content, encoding="utf-8")
 
-def ensureNames():
-    global charName, replaceName, charNameDisplay
-    if not charName or not replaceName:
-        charNameDisplay = input("\nEnter the character name you're porting: ").strip()
-        charName = charNameDisplay.replace(" ", "")
-        replaceName = input("Enter the character name you're replacing: ").replace(" ", "")
+def inputCharacterNames():
+    global charName, replaceName, charNameDisplay, folderName
+    while True:
+        rawChar = input("\nEnter the character name you're porting: ").strip()
+        rawReplace = input("Enter the character name you're replacing: ").strip()
+        if rawChar and rawReplace:
+            break
+        print("[ERROR] Names cannot be empty. Try again.")
 
-        if charNameDisplay != charName:
-            print(f"\n[INFO] Character name you're porting has two different looks: {charNameDisplay} (Display Name) and {charName} (For scripts)")
+    charNameDisplay = rawChar
+    charName = rawChar.replace(" ", "")
+    replaceName = rawReplace.replace(" ", "")
+    folderName = f"{charName}_{replaceName}"
+
+    if charNameDisplay != charName:
+        print(f"\n[INFO] Display Name: '{charNameDisplay}' | Script Name: '{charName}'")
+
+def ensureNames():
+    if not charName or not replaceName:
+        inputCharacterNames()
     else:
-        print("Continuing...\n")
+        print(f"Using current names: {charNameDisplay} -> {replaceName}\n")
+
+def createSurvivorBaseDirs(baseTargetDir):
+    for subPath in ("materials/vgui", "models/survivors", "models/weapons/arms"):
+        (baseTargetDir / subPath).mkdir(parents=True, exist_ok=True)
 
 def createFolders():
-    global folderName, charNameDisplay
-    
     ensureNames()
+    rootPath = MODS_PATH / folderName
 
-    modRoot = f"{charName}_{replaceName}"
-
-    pathDecompiledViewmodel = MODS_PATH / modRoot / "Decompiled" / "Viewmodel"
-    pathDecompiledViewmodel.mkdir(parents=True, exist_ok=True)
-    print(f"[SUCCESS] Created folder {pathDecompiledViewmodel}")
-
-    pathDecompiledWorldmodel = MODS_PATH / modRoot / "Decompiled" / "Worldmodel"
-    pathDecompiledWorldmodel.mkdir(parents=True, exist_ok=True)
-    print(f"[SUCCESS] Created folder {pathDecompiledWorldmodel}")
-
-    pathRawHUD = MODS_PATH / modRoot / "HUD"
-    pathRawHUD.mkdir(parents=True, exist_ok=True)
-    print(f"[SUCCESS] Created folder {pathRawHUD}")
+    for baseSub in ("Decompiled/Viewmodel", "Decompiled/Worldmodel", "HUD"):
+        createdPath = rootPath / baseSub
+        createdPath.mkdir(parents=True, exist_ok=True)
+        print(f"[SUCCESS] Created folder {createdPath}")
 
     if replaceName.lower() == "everyone":
-        survivors = ["Nick", "Rochelle", "Coach", "Ellis", "Bill", "Zoey", "Louis", "Francis"]
+        print("\n[MULTI-CREATION MODE] Deploying structure for 8 survivors...")
 
-        print(f"\n[MULTI-CREATION MODE] Deploying structure for 8 survivors...")
+        for survivor in SURVIVORS_DATA:
+            targetDir = rootPath / f"{charName}{survivor}"
+            createSurvivorBaseDirs(targetDir)
+            generateAddonInfo(targetDir, charNameDisplay, f"as {survivor}")
 
-        for survivor in survivors:
-            innerName = f"{charName}{survivor}"
-            pathCompileTarget = MODS_PATH / modRoot / innerName
-
-            pathVGUI = pathCompileTarget / "materials" / "vgui"
-            pathVGUI.mkdir(parents=True, exist_ok=True)
-            pathMain = pathCompileTarget / "models" / "survivors"
-            pathMain.mkdir(parents=True, exist_ok=True)
-            pathArms = pathCompileTarget / "models" / "weapons" / "arms"
-            pathArms.mkdir(parents=True, exist_ok=True)
-
-            generateAddonInfo(pathCompileTarget, charNameDisplay, f"as {survivor}")
-
-        print(f"\n[SUCCESS] Folders created for all 8 survivors in: {modRoot}")
-
-        pathMaterials = MODS_PATH / modRoot / f"{charName}Materials"
+        pathMaterials = rootPath / f"{charName}Materials"
         (pathMaterials / "materials" / "survivors" / charName).mkdir(parents=True, exist_ok=True)
         generateAddonInfo(pathMaterials, charNameDisplay, "Shared Materials")
-        print(f"[SUCCESS] Created folder {pathMaterials} (with addoninfo.txt).")
-
-        print("[SUCCESS] Structure is completely ready (including addoninfo.txt).")
-
+        print(f"[SUCCESS] Created shared materials folder: {pathMaterials}")
     else:
-        innerName = f"{charName}{replaceName}"
-        pathCompileTarget = MODS_PATH / modRoot / innerName
+        targetDir = rootPath / f"{charName}{replaceName}"
+        createSurvivorBaseDirs(targetDir)
+        (targetDir / "materials" / "survivors" / charName).mkdir(parents=True, exist_ok=True)
+        generateAddonInfo(targetDir, charNameDisplay, f"as {replaceName}")
 
-        pathVGUI = pathCompileTarget / "materials" / "vgui"
-        pathVGUI.mkdir(parents=True, exist_ok=True)
-        print(f"[SUCCESS] Created folder {pathVGUI}")
-        pathMain = pathCompileTarget / "models" / "survivors"
-        pathMain.mkdir(parents=True, exist_ok=True)
-        print(f"[SUCCESS] Created folder {pathMain}")
-        pathArms = pathCompileTarget / "models" / "weapons" / "arms"
-        pathArms.mkdir(parents=True, exist_ok=True)
-        print(f"[SUCCESS] Created folder {pathArms}")
-        pathMaterials = pathCompileTarget / "materials" / charName
-        pathMaterials.mkdir(parents=True, exist_ok=True)
-        print(f"[SUCCESS] Created folder {pathMaterials}")
-
-        print(f"\n[SUCCESS] Folder structure created in: {modRoot}")
-
-        generateAddonInfo(pathCompileTarget, charNameDisplay, f"as {replaceName}")
-
-        print("[SUCCESS] Structure is completely ready (including addoninfo.txt).")
-
-    folderName = modRoot
-
-    backToMenu()
+    print(f"\n[SUCCESS] Structure is completely ready in: {folderName}")
+    pauseAndClear("menu")
 
 # Compile
 
+def buildSingleVPK(targetFolder):
+    targetProjectPath = MODS_PATH / folderName / targetFolder
+    if not targetProjectPath.is_dir():
+        print(f"[ERROR] Folder for compilation {targetProjectPath} not found!")
+        return False
+
+    print(f"\n[INFO] Running vpk.exe for folder: {targetFolder}...")
+    try:
+        subprocess.run([VPK_PATH, targetProjectPath], check=True)
+        expectedVPKName = f"{targetFolder}.vpk"
+        createdVPKPath = MODS_PATH / folderName / expectedVPKName
+        finalVPKPath = L4D2ADDONS_PATH / expectedVPKName
+
+        if createdVPKPath.exists():
+            if finalVPKPath.exists():
+                finalVPKPath.unlink()
+            shutil.move(createdVPKPath, finalVPKPath)
+            print(f"[SUCCESS] {expectedVPKName} successfully built and moved to {finalVPKPath}!")
+            return True
+
+        print(f"[ERROR] Created VPK not found for {targetFolder}")
+        return False
+
+    except subprocess.CalledProcessError as e:
+        print(f"[ERROR] Unable to compile {targetFolder}. Build failed using vpk.exe: {e}")
+        return False
+    except FileNotFoundError:
+        print(f"[ERROR] Unable to compile {targetFolder}. vpk.exe not found at path: {VPK_PATH}")
+        return False
+
 def compileVPK():
-    global folderName
-    charNameRaw, replaceNameRaw = folderName.split('_', 1)
-    charNameClean = charNameRaw.replace(" ", "")
-    replaceNameClean = replaceNameRaw.replace(" ", "")
-    
-    if replaceNameRaw.replace(" ", "").lower() == "everyone":
-        clearConsole()
-        print(f"\n[MULTI-BUILD MODE] Detected mass mod for character: {charNameClean}")
+    charClean, replaceClean, isEveryone = getProjectInfo()
+    clearConsole()
 
-        survivors = ["Nick", "Rochelle", "Coach", "Ellis", "Bill", "Zoey", "Louis", "Francis", "Materials"]
-        targetsToCompile = []
-
-        for survivor in survivors:
-            generatedInnerName = f"{charNameClean}{survivor}"  # Results in "KoledaNick", etc.
-            survivorPath = MODS_PATH / folderName / generatedInnerName
-            if survivorPath.is_dir():
-                targetsToCompile.append(generatedInnerName)
-
+    if isEveryone:
+        print(f"\n[MULTI-BUILD MODE] Detected mass mod for character: {charClean}")
+        suffixes = list(SURVIVORS_DATA.keys()) + ["Materials"]
+        targetsToCompile = [
+            f"{charClean}{suffix}"
+            for suffix in suffixes
+            if (MODS_PATH / folderName / f"{charClean}{suffix}").is_dir()
+        ]
         if not targetsToCompile:
-            print(f"[ERROR] No folders like {charNameClean}Nick, {charNameClean}Louis, etc. found inside.")
+            print(f"[ERROR] No folders like {charClean}Nick, {charClean}Louis, etc. found inside.")
+            pauseAndClear("mod menu")
             return
 
         print(f"[INFO] Found folders to pack ({len(targetsToCompile)}): {', '.join(targetsToCompile)}")
 
-        compiledCount = 0
-        for innerName in targetsToCompile:
-            targetProjectPath = MODS_PATH / folderName / innerName
-            print(f"\n[INFO] Running vpk.exe for folder: {innerName}...")
-
-            try:
-                subprocess.run([VPK_PATH, targetProjectPath], check=True)
-
-                expectedVPKName = f"{innerName}.vpk"
-                createdVPKPath = MODS_PATH / folderName / expectedVPKName
-                finalVPKPath = L4D2ADDONS_PATH / expectedVPKName
-
-                if createdVPKPath.exists():
-                    if finalVPKPath.exists():
-                        finalVPKPath.unlink()
-                    shutil.move(createdVPKPath, finalVPKPath)
-                    print(f"[SUCCESS] {innerName}.vpk successfully built and moved!")
-                    compiledCount += 1
-                else:
-                    print(f"[ERROR] Created VPK not found for {innerName}")
-            except subprocess.CalledProcessError as e:
-                print(f"[ERROR] Unable to compile {innerName}. Build failed using vpk.exe: {e}")
-            except FileNotFoundError:
-                print(f"[ERROR] Unable to compile {innerName}. vpk.exe not found at path: {VPK_PATH}")
-
+        compiledCount = sum(1 for target in targetsToCompile if buildSingleVPK(target))
         print(f"\n[SUMMARY] Successfully compiled mods: {compiledCount} out of {len(targetsToCompile)}")
-
     else:
-        clearConsole()
-
-        innerName = f"{charNameClean}{replaceNameClean}"
-
-        selectedMod = MODS_PATH / folderName / innerName
-
-        if not selectedMod.exists():
-            print(f"[ERROR] Folder for compilation {selectedMod} not found!")
+        if not buildSingleVPK(f"{charClean}{replaceClean}"):
+            pauseAndClear("mod menu")
             return
 
-        print(f"\nRunning vpk.exe for folder: {selectedMod}...")
-        try:
-            subprocess.run([VPK_PATH, selectedMod], check=True)
-
-            expectedVPKName = f"{innerName}.vpk"
-            createdVPKPath = MODS_PATH / folderName / expectedVPKName
-            finalVPKPath = L4D2ADDONS_PATH / expectedVPKName
-
-
-            if createdVPKPath.exists():
-                if finalVPKPath.exists():
-                    finalVPKPath.unlink()
-                shutil.move(createdVPKPath, finalVPKPath)
-                print(f"[SUCCESS] Compilation finished! File moved to: {finalVPKPath}")
-            else:
-                print("[ERROR] Script could not find the created VPK file.")
-        except FileNotFoundError:
-            print(f"\n[ERROR] vpk.exe not found at path: {VPK_PATH}")
-            return
-        except subprocess.CalledProcessError:
-            print("\n[ERROR] Error while building with vpk.exe.")
-            return
-
-    answer = input("\nOpen the folder with ready VPKs? (Y/n): ").lower()
+    answer = input("\nOpen the folder with ready VPKs? (Y/n): ").strip().lower()
     if answer in ["y", ""]:
         os.startfile(L4D2ADDONS_PATH)
 
-    backToModMenu()
+    pauseAndClear("mod menu")
 
 def compileModels():
-    global folderName
-
-    targetDecomFolder = MODS_PATH / folderName / "Decompiled"
+    targetDecompiledFolder = MODS_PATH / folderName / "Decompiled"
     gameDir = L4D2_PATH / "left4dead2"
-    
-    for file in targetDecomFolder.rglob("*.qc"):
+    qcFiles = list(targetDecompiledFolder.rglob("*.qc"))
+
+    if not qcFiles:
+        print(f"\n[ERROR] No .qc files found in {targetDecompiledFolder}")
+        pauseAndClear("mod menu")
+        return
+
+    for qcFile in qcFiles:
         try:
-            subprocess.run([STUDIOMDL_PATH, "-game", gameDir, "-nop4", str(file)], check=True)
+            subprocess.run([STUDIOMDL_PATH, "-game", gameDir, "-nop4", str(qcFile)], check=True)
         except subprocess.CalledProcessError as e:
-            print(f"\n[ERROR] Unable to compile {file}. Error during compile via {COMPILER}: {e}")
-            backToModMenu()
+            print(f"\n[ERROR] Unable to compile {qcFile}. Error during compile via {COMPILER}: {e}")
+            pauseAndClear("mod menu")
             return
         except FileNotFoundError:
-            print(f"\n[ERROR] Unable to compile {file}. {COMPILER} can't be found at: {STUDIOMDL_PATH}")
-            backToModMenu()
+            print(f"\n[ERROR] Unable to compile {qcFile}. {COMPILER} can't be found at: {STUDIOMDL_PATH}")
+            pauseAndClear("mod menu")
             return
-    
+
     activeMapping = {}
     for survivor, codes in SURVIVORS_DATA.items():
         activeMapping[f"survivor_{codes['world']}"] = survivor
         activeMapping[f"v_arms_{codes['view']}"] = survivor
 
-    charNameClean = folderName.split('_', 1)[0].replace(" ", "")
+    charClean, _, _ = getProjectInfo()
     modelsDir = gameDir / "models"
-    validExts = (".mdl", ".vvd", ".vtx", ".phy")
- 
-    try:
-        for compiledFile in modelsDir.rglob("*"):
-            if compiledFile.is_file() and compiledFile.suffix.lower() in validExts:
-                match = next(((code, surv) for code, surv in activeMapping.items() if code in compiledFile.name.lower()), None)
-                if match:
-                    codeName, survivor = match
-                    subFolder = Path("weapons/arms") if codeName.startswith("v_arms_") else Path("survivors")
-                    targetDir = MODS_PATH / folderName / f"{charNameClean}{survivor}" / "models" / subFolder
-                    targetDir.mkdir(parents=True, exist_ok=True)
-                    
-                    shutil.move(compiledFile, targetDir / compiledFile.name)
-                    print(f"[MOVED] {compiledFile.name} -> {charNameClean}{survivor}/models/{subFolder}")
+    validEXTs = (".mdl", ".vvd", ".vtx", ".phy")
 
-    except FileNotFoundError:
-        print(f"\n[ERROR] file {modelsDir} was not found.")
-        
-    backToModMenu()
+    if not modelsDir.exists():
+        print(f"\n[ERROR] Folder {modelsDir} was not found.")
+        pauseAndClear("mod menu")
+        return
+
+    for compiledFile in modelsDir.rglob("*"):
+        if compiledFile.is_file() and compiledFile.suffix.lower() in validEXTs:
+            match = next(((code, survivor) for code, survivor in activeMapping.items() if code in compiledFile.name.lower()),
+                         None)
+            if match:
+                codeName, survivor = match
+                subFolder = Path("weapons/arms") if codeName.startswith("v_arms_") else Path("survivors")
+                targetDir = MODS_PATH / folderName / f"{charClean}{survivor}" / "models" / subFolder
+                targetDir.mkdir(parents=True, exist_ok=True)
+                shutil.move(compiledFile, targetDir / compiledFile.name)
+                print(f"[MOVED] {compiledFile.name} -> {charClean}{survivor}/models/{subFolder}")
+
+    pauseAndClear("mod menu")
 
 # Автогены файлов
 
 def autoEditQC():
-    global folderName
-    
-    selectedModFolder = MODS_PATH / folderName
-    decompiledPath = selectedModFolder / "Decompiled"
+    decompiledPath = MODS_PATH / folderName / "Decompiled"
 
     if not decompiledPath.exists():
         print(f"[ERROR] Folder Decompiled is not found in {folderName}!")
-        backToModMenu()
+        pauseAndClear("mod menu")
         return
 
     qcFiles = list(decompiledPath.rglob("*.qc"))
 
     if not qcFiles:
         print("[ERROR] No .qc files were found in Decompiled folder!")
+        pauseAndClear("mod menu")
         return
 
     print("\n.qc files available for adaptation:")
@@ -499,96 +448,79 @@ def autoEditQC():
 
     try:
         qcChoice = int(input("\nSelect a source master-.qc: ")) - 1
-        if qcChoice < 0 or qcChoice >= len(qcFiles):
+        if not (0 <= qcChoice < len(qcFiles)):
             return
     except ValueError:
         return
 
-    sourceQcPath = Path(qcFiles[qcChoice])
+    sourceQcPath = qcFiles[qcChoice]
     qcDir = sourceQcPath.parent
     isViewmodel = "viewmodel" in str(qcDir).lower()
-
     modeKey = "view" if isViewmodel else "world"
+
     activeMapping = {survivor: codes[modeKey] for survivor, codes in SURVIVORS_DATA.items()}
+    survivorList = list(activeMapping.keys())
 
     print("\nWhose BASE set of animations are used in this master-.qc file as donor?")
-    survivorList = list(activeMapping.keys())
     for idx, s in enumerate(survivorList, 1):
         print(f"{idx} - {s}")
 
     try:
         donorIdx = int(input("Select a survivor-donor: ")) - 1
-        if donorIdx < 0: raise IndexError
+        if not (0 <= donorIdx < len(survivorList)):
+            raise IndexError
         donorName = survivorList[donorIdx]
         donorCodeName = activeMapping[donorName]
     except (ValueError, IndexError):
         print("[ERROR] Invalid donor selection.")
         return
 
-    with open(sourceQcPath, "r", encoding="utf-8", errors="ignore") as f:
-        qcLines = f.readlines()
-
+    qcLines = sourceQcPath.read_text(encoding="utf-8", errors="ignore").splitlines(keepends=True)
     print(f"\n[INFO] Generating files for {'Viewmodel (Arms)' if isViewmodel else 'Worldmodel (Third-person)'}...")
 
     for survivor, targetCodeName in activeMapping.items():
+        if survivor == donorName:
+            continue
+
         newLines = []
-
         for line in qcLines:
-
-            # --- РЕЖИМ 1: ОБРАБОТКА VIEWMODEL (РУКИ) ---
+            strippedLower = line.strip().lower()
             if isViewmodel:
                 if f"v_arms_{donorCodeName}" in line:
                     line = line.replace(f"v_arms_{donorCodeName}", f"v_arms_{targetCodeName}")
-
                 elif f"v_arms_{donorName.lower()}" in line.lower():
                     idx = line.lower().find(f"v_arms_{donorName.lower()}")
                     oldPart = line[idx: idx + len(f"v_arms_{donorName}")]
                     line = line.replace(oldPart, f"v_arms_{targetCodeName}")
-
-            # --- РЕЖИМ 2: ОБРАБОТКА WORLDMODEL (ТЕЛА) ---
             else:
-                # Меняем путь компиляции ($ModelName)
-                if line.strip().lower().startswith("$modelname"):
-                    if donorCodeName in line:
-                        line = line.replace(donorCodeName, targetCodeName)
-                    elif f"survivor_{donorCodeName}" in line:
+                if strippedLower.startswith("$modelname"):
+                    if f"survivor_{donorCodeName}" in line:
                         line = line.replace(f"survivor_{donorCodeName}", f"survivor_{targetCodeName}")
+                    elif donorCodeName in line:
+                        line = line.replace(donorCodeName, targetCodeName)
 
-            # --- ОБЩИЙ БЛОК: ИНКЛУДЫ АНИМАЦИЙ (ДЛЯ ВСЕХ) ---
-            if line.strip().lower().startswith("$include"):
+            if strippedLower.startswith("$include"):
                 if f"{donorName} Mod.qci" in line:
                     line = line.replace(f"{donorName} Mod.qci", f"{survivor} Mod.qci")
                 elif f"{donorName}.qci" in line:
                     line = line.replace(f"{donorName}.qci", f"{survivor}.qci")
-
             newLines.append(line)
 
-        # Формируем имя нового файла (например, survivor_koleda_gambler.qc)
-        # Для рук будет имя вроде v_arm_koleda_gambler_new.qc (в зависимости от твоего оригинального имени файла)
         baseNameLower = sourceQcPath.stem.lower()
+        newQcName = (
+            baseNameLower.replace(donorCodeName, targetCodeName) + ".qc"
+            if donorCodeName in baseNameLower
+            else f"{baseNameLower}_{targetCodeName}.qc"
+        )
+        (qcDir / newQcName).write_text("".join(newLines), encoding="utf-8")
 
-        if donorCodeName in baseNameLower:
-            newQcName = baseNameLower.replace(donorCodeName, targetCodeName) + ".qc"
-        else:
-            newQcName = f"{baseNameLower}_{targetCodeName}.qc"
+        print(f"[SUCCESS] QC file generated for {survivor} -> {newQcName}")
 
-        newQcPath = qcDir / (newQcName)
-
-        with open(newQcPath, "w", encoding="utf-8") as f:
-            f.writelines(newLines)
-
-        print(f"[SUCCESS] QC files is generated for {survivor} -> {newQcName}")
-
-    print("\n[SUMMARY] All 8 .qc files were placed near original.")
-
-    backToModMenu()
+    print("\n[SUMMARY] All 8 .qc files were placed in original folder.")
+    pauseAndClear("mod menu")
 
 def autoGenVMT():
-    global folderName
-
-    charNameRaw, replaceNameRaw = folderName.split('_', 1)
-    charName = charNameRaw.replace(" ", "")
-    replaceName = replaceNameRaw.replace(" ", "")
+    charClean, replaceClean, isEveryone = getProjectInfo()
 
     print('''
         Material style:
@@ -597,28 +529,28 @@ def autoGenVMT():
         3 - Info
         0 - Cancel
     ''')
-
-    modRoot = f"{charName}_{replaceName}"
-    styleChoice = input("Select material style: ")
+    styleChoice = input("Select material style: ").strip()
+    clearConsole()
 
     if styleChoice == "1":
         materialType = "std"
     elif styleChoice == "2":
         materialType = "anime"
     elif styleChoice == "3":
-        clearConsole()
-        print("Tip: For models like Girls' Frontline 2 (with normal maps and RMO masks),\nuse Standard style for clothes/body and Anime style for the face.\n\nAlso, I didn't attach EyeRefract shader template, becauseb you should\npick parameters for it on your own to make it work properly.")
-        backToModMenu()
+        print(
+            "\tTip: For models like Girls' Frontline 2 (with normal maps and RMO masks),\n"
+            "\tuse Standard style for clothes/body and Anime style for the face.\n\n"
+            "\tAlso, I didn't attach EyeRefract shader template, because you should\n"
+            "\tpick parameters for it on your own to make it work properly."
+        )
+        pauseAndClear("mod menu")
         return
     elif styleChoice == "0":
-        clearConsole()
         return
     else:
-        clearConsole()
         print("\nInvalid choice. Try again.")
         return
 
-    clearConsole()
     print('''
         Material type:
         1 - Skin / Face
@@ -626,27 +558,22 @@ def autoGenVMT():
         3 - Metal
         0 - Cancel
     ''')
-
-    subtypeChoice = input("Select material type: ")
+    subtypeChoice = input("Select material type: ").strip()
     subtypes = {"1": "skin", "2": "cloth", "3": "metal"}
+    clearConsole()
 
     if subtypeChoice == "0":
-        clearConsole()
         return
-    elif subtypeChoice not in subtypes:
-        clearConsole()
+    if subtypeChoice not in subtypes:
         print("\nInvalid choice. Try again.")
         return
 
     materialSubtype = subtypes[subtypeChoice]
-    clearConsole()
-
-    innerName = f"{charName}Materials" if replaceName.lower() == "everyone" else f"{charName}{replaceName}"
-    targetFolder = MODS_PATH / modRoot / innerName / "materials" / "survivors" / charName
+    innerName = f"{charClean}Materials" if isEveryone else f"{charClean}{replaceClean}"
+    targetFolder = MODS_PATH / f"{charClean}_{replaceClean}" / innerName / "materials" / "survivors" / charClean
     targetFolder.mkdir(parents=True, exist_ok=True)
-
     materialPath = targetFolder / f"{materialSubtype}.vmt"
-    texBase = f"survivors/{charName}/{materialSubtype}"
+    texBase = f"survivors/{charClean}/{materialSubtype}"
 
     if materialType == "anime":
         content = f'''Patch
@@ -656,6 +583,7 @@ def autoGenVMT():
 \t{{
 \t"$BaseTexture"\t\t\t\t\t\t"{texBase}_d"
 \t"$BumpMap"\t\t\t\t\t\t\t"dev/flat_normal"
+\t"$LightWarpTexture"\t\t\t\t"survivrs/{charClean}/shader"
 \t"$NoDecal"\t\t\t\t\t\t\t"1"
 
 \t"$Phong"\t\t\t\t\t\t\t"1"
@@ -669,8 +597,7 @@ def autoGenVMT():
 }}'''
     else:
         envTint = "[.5 .5 .5]" if materialSubtype == "metal" else "[.2 .2 .2]"
-        phongBoost = "5" if materialSubtype == "metal" else ("2.5" if materialSubtype == "cloth" else "1.5")
-
+        phongBoost = {"metal": "5", "cloth": "2.5", "skin": "1.5"}[materialSubtype]
         content = f'''Patch
 {{
 \tInclude "materials/models/survivors/survivors_it_shared.vmt"
@@ -697,40 +624,23 @@ def autoGenVMT():
 \t"$HalfLambert"\t\t\t\t\t\t"1"
 \t}}
 }}'''
-
     materialPath.write_text(content, encoding="utf-8")
     print(f"[SUCCESS] {materialSubtype}.vmt saved to: {materialPath}")
-    backToModMenu()
+    pauseAndClear("mod menu")
 
 # Мини-скрипт. :3
 
 def changeNames():
-    global charName, replaceName, folderName, charNameDisplay
-
-    charNameDisplay = input("\nEnter the character name you're porting: ")
-    charName = charNameDisplay.replace(" ", "")
-    replaceName = input("Enter the character name you're replacing: ").replace(" ", "")
-
-    folderName = f"{charName}_{replaceName}"
-
+    inputCharacterNames()
     print(f"\n[SUCCESS] The mod name now is: {folderName}")
-    if charNameDisplay != charName:
-        print(f"\n[INFO] Character name you're porting has two different looks: {charNameDisplay}(Display Name) and {charName}(For scripts)")
-
-    backToMenu()
+    pauseAndClear("menu")
 
 # Меню связанные с модом
 
 def modMenu():
-    global folderName
-    
     if not folderName:
         modSelector()
-
-    while True:
-        if not folderName:
-            return
-        
+    while folderName:
         print("""
         Mod Menu:
         1 - Pack to VPK
@@ -739,66 +649,51 @@ def modMenu():
         4 - Generate .VMT example for a mod
         5 - Mod Select
         0 - Back to Main Menu
-            """)
+        """)
 
-        print(f"Current project: {folderName}")
-
-        menuChoice = input()
+        print(f"    Current project: {folderName}")
+        menuChoice = input().strip()
+        clearConsole()
 
         if menuChoice == "1":
-            clearConsole()
             compileVPK()
         elif menuChoice == "2":
-            clearConsole()
             autoEditQC()
         elif menuChoice == "3":
-            clearConsole()
             compileModels()
         elif menuChoice == "4":
-            clearConsole()
             autoGenVMT()
         elif menuChoice == "5":
-            clearConsole()
             modSelector()
         elif menuChoice == "0":
-            clearConsole()
             print("Returning...")
             time.sleep(1)
             clearConsole()
             return
         else:
-            clearConsole()
             print("\nYou've messed up something. Try again.")
 
 def modSelector():
-    global folderName
-    global charName
-    global replaceName
+    global folderName, charName, replaceName, charNameDisplay
 
     if not MODS_PATH.exists():
         print("[ERROR] Source mods files folder can't be found.")
         return
 
-    subDirs = [d.name for d in MODS_PATH.iterdir() if d.is_dir() and "_" in d.name]
+    subDirs = sorted(d.name for d in MODS_PATH.iterdir() if d.is_dir() and "_" in d.name)
 
     if not subDirs:
         print("\n[INFO] There's no mod in the folder yet.")
-        backToMenu()
+        pauseAndClear("menu")
         return
 
-    subDirs.sort()
-
     print("\nAvailable mods for work with:")
+
     for idx, folder in enumerate(subDirs, 1):
-        charNameRaw, replaceNameRaw = folder.split('_', 1)
+        charClean, replaceClean, isEveryone = getProjectInfo(folder)
 
-        charNameClean = charNameRaw.replace(" ", "")
-        replaceNameClean = replaceNameRaw.replace(" ", "")
-
-        if replaceNameClean.lower() == "everyone":
-            print(f"{idx} - {charNameClean} replaces everyone")
-        else:
-            print(f"{idx} - {charNameClean} replaces {replaceNameClean}")
+        targetLabel = "everyone" if isEveryone else replaceClean
+        print(f"{idx} - {charClean} replaces {targetLabel}")
 
     rawChoice = input("\nSelect the mod number (Default - 1): ").strip()
 
@@ -807,21 +702,19 @@ def modSelector():
     else:
         try:
             choice = int(rawChoice) - 1
-            if choice < 0 or choice >= len(subDirs):
+            if not (0 <= choice < len(subDirs)):
                 print("[ERROR] Invalid number.")
-                backToMenu()
+                pauseAndClear("menu")
                 return
         except ValueError:
             print("[ERROR] You've entered NOT the number.")
-            backToMenu()
+            pauseAndClear("menu")
             return
 
     folderName = subDirs[choice]
-    charNameRaw, replaceNameRaw = folderName.split('_', 1)
-    charName = charNameRaw.replace(" ", "")
-    replaceName = replaceNameRaw.replace(" ", "")
-    
-    backToModMenu()
+    charName, replaceName, _ = getProjectInfo(folderName)
+    charNameDisplay = charName
+    pauseAndClear("mod menu")
 
 if __name__ == "__main__":
     main()

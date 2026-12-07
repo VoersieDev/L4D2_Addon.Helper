@@ -1,2 +1,9 @@
 *.qc
 *.qci
+*.sav
+*.dem
+*.pak
+*.pk3
+config.cfg
+autoexec.cfg
+qconsole.log

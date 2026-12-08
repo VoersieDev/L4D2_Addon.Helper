@@ -1001,7 +1001,293 @@ $BoneMerge "ValveBiped.Bip01_R_UpperArm"
 $BoneMerge "ValveBiped.Bip01_R_Forearm"
 $BoneMerge "ValveBiped.weapon_bone"'''
 
-    zoeyBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" pos -1.442119 0 35.350025
+	nickBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.516773 38.317692
+\tforceboneposrot "ValveBiped.Bip01_L_Thigh" 3.625659 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Calf" 18.345819 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Foot" 16.751528 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Toe0" 5.943489 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Thigh" -3.625659 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Calf" 18.345812 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Foot" 16.751524 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Toe0" 5.943490 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine" 0.000000 4.043964 -0.017929
+\tforceboneposrot "ValveBiped.Bip01_Spine1" 3.995838 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine2" 3.698242 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine4" 5.700890 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Neck1" 5.352852 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Head1" 4.461819 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Clavicle" 4.065388 1.458945 1.500000
+\tforceboneposrot "ValveBiped.Bip01_L_UpperArm" 5.507357 0.000004 -0.000001
+\tforceboneposrot "ValveBiped.Bip01_L_Forearm" 10.907398 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Hand" 10.424324 -0.000008 -0.000027
+\tforceboneposrot "ValveBiped.Bip01_L_Finger4" 2.997274 0.005409 -1.477472
+\tforceboneposrot "ValveBiped.Bip01_L_Finger41" 1.510382 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger42" 0.808655 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger3" 3.305792 0.203112 -0.546730
+\tforceboneposrot "ValveBiped.Bip01_L_Finger31" 1.807182 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger32" 0.966137 0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger2" 3.571512 0.109303 0.409580
+\tforceboneposrot "ValveBiped.Bip01_L_Finger21" 2.150654 -0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger22" 1.152748 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger1" 3.684092 -0.158705 1.419183
+\tforceboneposrot "ValveBiped.Bip01_L_Finger11" 1.701014 -0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger12" 0.994705 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger0" 1.068069 -1.287201 0.981905
+\tforceboneposrot "ValveBiped.Bip01_L_Finger01" 1.836304 -0.000002 -0.000004
+\tforceboneposrot "ValveBiped.Bip01_L_Finger02" 1.223948 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Clavicle" 4.065392 1.458946 -1.500000
+\tforceboneposrot "ValveBiped.Bip01_R_UpperArm" 5.507360 0.000008 -0.000001
+\tforceboneposrot "ValveBiped.Bip01_R_Forearm" 10.907398 0.000000 0.000004
+\tforceboneposrot "ValveBiped.Bip01_R_Hand" 10.424301 -0.000005 0.000019
+\tforceboneposrot "ValveBiped.Bip01_R_Finger4" 2.997293 0.000065 1.477481
+\tforceboneposrot "ValveBiped.Bip01_R_Finger41" 1.510378 -0.000004 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger42" 0.808655 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger3" 3.305817 0.201134 0.547461
+\tforceboneposrot "ValveBiped.Bip01_R_Finger31" 1.807175 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger32" 0.966141 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger2" 3.571524 0.110786 -0.409182
+\tforceboneposrot "ValveBiped.Bip01_R_Finger21" 2.150656 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger22" 1.152752 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger1" 3.684113 -0.153563 -1.419748
+\tforceboneposrot "ValveBiped.Bip01_R_Finger11" 1.701017 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger12" 0.994705 0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger0" 1.068094 -1.283653 -0.986553
+\tforceboneposrot "ValveBiped.Bip01_R_Finger01" 1.836306 -0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger02" 1.223946 0.000000 0.000002
+\tforceboneposrot "ValveBiped.L_weapon_bone" 3.348999 -1.370998 0.725000
+\tforceboneposrot "ValveBiped.weapon_bone" 2.856895 -1.536198 -0.973800
+\tforceboneposrot "ValveBiped.weapon_bolt_l" 0.000000 0.000000 0.000001'''
+
+	rochelleBones= '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.458894 34.026112
+\tforceboneposrot "ValveBiped.Bip01_Spine" 0.000000 3.591042 -0.015921
+\tforceboneposrot "ValveBiped.Bip01_Spine1" 3.548302 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine2" 3.284046 0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine4" 5.062389 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Clavicle" 3.610073 1.295546 -1.332000
+\tforceboneposrot "ValveBiped.Bip01_R_UpperArm" 4.890536 0.000004 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Forearm" 9.685764 0.000000 -0.000004
+\tforceboneposrot "ValveBiped.Bip01_L_Clavicle" 3.610065 1.295545 1.332000
+\tforceboneposrot "ValveBiped.Bip01_L_UpperArm" 4.890535 0.000000 -0.000001
+\tforceboneposrot "ValveBiped.Bip01_L_Forearm" 9.685764 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Hand" 9.256790 -0.000007 -0.000023
+\tforceboneposrot "ValveBiped.Bip01_R_Thigh" -3.219585 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Hand" 9.256779 -0.000004 0.000011
+\tforceboneposrot "ValveBiped.Bip01_Neck1" 4.753334 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Head1" 3.962090 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Calf" 16.291077 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Foot" 14.875347 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Toe0" 5.277816 0.000000 0.000001
+\tforceboneposrot "ValveBiped.Bip01_L_Thigh" 3.219585 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Calf" 16.291080 0.000000 0.000001
+\tforceboneposrot "ValveBiped.Bip01_L_Foot" 14.875350 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Toe0" 5.277817 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger4" 2.455612 0.198486 -1.226977
+\tforceboneposrot "ValveBiped.Bip01_L_Finger41" 0.755693 0.036289 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger42" 0.634964 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger3" 2.779602 0.099575 -0.525724
+\tforceboneposrot "ValveBiped.Bip01_L_Finger31" 1.077122 0.070127 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger32" 0.857929 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger2" 2.876083 -0.049513 0.167981
+\tforceboneposrot "ValveBiped.Bip01_L_Finger21" 1.317135 0.047211 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger22" 0.969334 0.107525 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger1" 3.014177 -0.369715 0.949191
+\tforceboneposrot "ValveBiped.Bip01_L_Finger11" 1.162794 -0.053291 0.000001
+\tforceboneposrot "ValveBiped.Bip01_L_Finger12" 0.883299 -0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger0" 0.402613 -0.924072 0.564376
+\tforceboneposrot "ValveBiped.Bip01_L_Finger01" 1.742439 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger02" 1.154530 -0.111144 0.000002
+\tforceboneposrot "ValveBiped.Bip01_R_Finger4" 2.455626 0.194050 1.226927
+\tforceboneposrot "ValveBiped.Bip01_R_Finger41" 0.784121 0.142658 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger42" 0.634964 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger3" 2.779613 0.097673 0.526402
+\tforceboneposrot "ValveBiped.Bip01_R_Finger31" 1.077118 0.070127 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger32" 0.857933 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger2" 2.876099 -0.048904 -0.167490
+\tforceboneposrot "ValveBiped.Bip01_R_Finger21" 1.317139 0.047207 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger22" 0.969334 0.107526 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger1" 3.014193 -0.366280 -0.949474
+\tforceboneposrot "ValveBiped.Bip01_R_Finger11" 1.162792 -0.053288 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger12" 0.883297 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger0" 0.403433 -0.924879 -0.583237
+\tforceboneposrot "ValveBiped.Bip01_R_Finger01" 1.790764 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger02" 1.154530 -0.076985 0.000000
+\tforceboneposrot "ValveBiped.L_weapon_bone" 3.348999 -1.370998 0.725000
+\tforceboneposrot "ValveBiped.weapon_bone" 2.856897 -1.536200 -0.973800
+\tforceboneposrot "ValveBiped.weapon_bolt_l" 0.000000 -0.000002 0.000000'''
+
+	coachBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.542612 40.233574
+\tforceboneposrot "ValveBiped.Bip01_Spine" 0.000000 4.246162 -0.018825
+\tforceboneposrot "ValveBiped.Bip01_Spine1" 4.195629 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine2" 3.883152 0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine4" 5.985943 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Clavicle" 4.268658 1.531896 -1.575000
+\tforceboneposrot "ValveBiped.Bip01_R_UpperArm" 5.782729 0.000000 0.000001
+\tforceboneposrot "ValveBiped.Bip01_R_Forearm" 11.452759 0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Clavicle" 4.268658 1.531894 1.575000
+\tforceboneposrot "ValveBiped.Bip01_L_UpperArm" 5.782726 0.000004 0.000001
+\tforceboneposrot "ValveBiped.Bip01_L_Forearm" 11.452763 0.000001 0.000004
+\tforceboneposrot "ValveBiped.Bip01_L_Hand" 10.945534 -0.000007 -0.000034
+\tforceboneposrot "ValveBiped.Bip01_R_Hand" 10.945518 -0.000005 0.000015
+\tforceboneposrot "ValveBiped.Bip01_R_Thigh" -3.806942 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Neck1" 5.620499 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Head1" 4.684906 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Calf" 19.263098 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Foot" 17.589096 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Toe0" 6.240662 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Thigh" 3.806942 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger4" 3.147137 0.005680 -1.551346
+\tforceboneposrot "ValveBiped.Bip01_L_Finger41" 1.585903 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger42" 0.849087 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger3" 3.471079 0.213264 -0.574066
+\tforceboneposrot "ValveBiped.Bip01_L_Finger31" 1.897533 -0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger32" 1.014454 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger2" 3.750082 0.114767 0.430058
+\tforceboneposrot "ValveBiped.Bip01_L_Finger21" 2.258186 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger22" 1.210384 0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger1" 3.868294 -0.166636 1.490141
+\tforceboneposrot "ValveBiped.Bip01_L_Finger11" 1.786068 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger12" 1.044434 -0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger0" 1.121473 -1.351564 1.030998
+\tforceboneposrot "ValveBiped.Bip01_L_Finger01" 1.928116 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger02" 1.285145 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Calf" 19.263105 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Foot" 17.589100 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Toe0" 6.240662 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger4" 3.147156 0.000065 1.551354
+\tforceboneposrot "ValveBiped.Bip01_R_Finger41" 1.585903 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger42" 0.849087 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger3" 3.471100 0.211189 0.574833
+\tforceboneposrot "ValveBiped.Bip01_R_Finger31" 1.897533 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger32" 1.014446 0.000003 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger2" 3.750099 0.116322 -0.429641
+\tforceboneposrot "ValveBiped.Bip01_R_Finger21" 2.258183 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger22" 1.210392 0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger1" 3.868322 -0.161243 -1.490733
+\tforceboneposrot "ValveBiped.Bip01_R_Finger11" 1.786068 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger12" 1.044445 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger0" 1.121502 -1.347836 -1.035880
+\tforceboneposrot "ValveBiped.Bip01_R_Finger01" 1.928122 0.000000 -0.000002
+\tforceboneposrot "ValveBiped.Bip01_R_Finger02" 1.285141 0.000000 -0.000002
+\tforceboneposrot "ValveBiped.L_weapon_bone" 3.348999 -1.371000 0.725000
+\tforceboneposrot "ValveBiped.weapon_bone" 2.856895 -1.536201 -0.973800
+\tforceboneposrot "ValveBiped.weapon_bolt_l" -0.000002 0.000000 0.000001'''
+
+	ellisBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.493518 36.593395
+\tforceboneposrot "ValveBiped.Bip01_Spine" 0.000000 3.861988 -0.017122
+\tforceboneposrot "ValveBiped.Bip01_Spine1" 3.816021 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine2" 3.531826 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine4" 5.444355 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Clavicle" 3.882442 1.393292 1.432500
+\tforceboneposrot "ValveBiped.Bip01_L_UpperArm" 5.259529 0.000000 0.000001
+\tforceboneposrot "ValveBiped.Bip01_L_Forearm" 10.416563 0.000000 0.000004
+\tforceboneposrot "ValveBiped.Bip01_R_Clavicle" 3.882442 1.393294 -1.432500
+\tforceboneposrot "ValveBiped.Bip01_R_UpperArm" 5.259525 0.000004 0.000001
+\tforceboneposrot "ValveBiped.Bip01_R_Forearm" 10.416565 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Hand" 9.955210 -0.000003 0.000015
+\tforceboneposrot "ValveBiped.Bip01_R_Thigh" -3.462504 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Neck1" 5.111973 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Head1" 4.261036 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Hand" 9.955227 -0.000006 -0.000027
+\tforceboneposrot "ValveBiped.Bip01_L_Thigh" 3.462504 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Calf" 17.520250 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Calf" 17.520247 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Foot" 15.997702 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger3" 3.157032 0.193977 -0.522126
+\tforceboneposrot "ValveBiped.Bip01_L_Finger31" 1.725855 -0.000004 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger2" 3.410793 0.104385 0.391149
+\tforceboneposrot "ValveBiped.Bip01_R_Finger0" 1.020031 -1.225887 -0.942158
+\tforceboneposrot "ValveBiped.Bip01_L_Finger4" 2.862398 0.005165 -1.410984
+\tforceboneposrot "ValveBiped.Bip01_L_Finger41" 1.442411 -0.000004 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger1" 3.518329 -0.146660 -1.355857
+\tforceboneposrot "ValveBiped.Bip01_R_Finger2" 3.410807 0.105797 -0.390768
+\tforceboneposrot "ValveBiped.Bip01_L_Finger0" 1.020010 -1.229275 0.937716
+\tforceboneposrot "ValveBiped.Bip01_R_Finger3" 3.157049 0.192078 0.522824
+\tforceboneposrot "ValveBiped.Bip01_R_Finger31" 1.725857 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Foot" 15.997698 0.000000 -0.000001
+\tforceboneposrot "ValveBiped.Bip01_R_Toe0" 5.676029 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Toe0" 5.676031 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger1" 3.518309 -0.151562 1.355319
+\tforceboneposrot "ValveBiped.Bip01_R_Finger4" 2.862411 0.000065 1.410994
+\tforceboneposrot "ValveBiped.Bip01_R_Finger41" 1.442413 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger42" 0.772266 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger32" 0.922668 -0.000004 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger42" 0.772266 -0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger32" 0.922665 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger11" 1.624466 0.000004 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger21" 2.053873 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger01" 1.753672 -0.000001 -0.000004
+\tforceboneposrot "ValveBiped.Bip01_L_Finger11" 1.624472 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger01" 1.753671 -0.000002 0.000004
+\tforceboneposrot "ValveBiped.Bip01_L_Finger21" 2.053879 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger22" 1.100880 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger02" 1.168861 0.000001 -0.000004
+\tforceboneposrot "ValveBiped.Bip01_R_Finger12" 0.949944 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger22" 1.100868 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger02" 1.168865 0.000000 0.000004
+\tforceboneposrot "ValveBiped.Bip01_L_Finger12" 0.949947 0.000004 0.000000
+\tforceboneposrot "ValveBiped.L_weapon_bone" 3.349000 -1.371002 0.724999
+\tforceboneposrot "ValveBiped.weapon_bone" 2.856895 -1.536201 -0.973799
+\tforceboneposrot "ValveBiped.forward" 2.000000 -3.000000 0.000000
+\tforceboneposrot "ValveBiped.weapon_bolt_l" -0.000002 0.000000 0.000000'''
+
+	billBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.516773 38.317692
+\tforceboneposrot "ValveBiped.Bip01_L_Thigh" 3.625659 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Calf" 18.345819 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Foot" 16.751528 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Toe0" 5.943489 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Thigh" -3.625659 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Calf" 18.345812 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Foot" 16.751524 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Toe0" 5.943490 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine" 0.000000 4.043964 -0.017929
+\tforceboneposrot "ValveBiped.Bip01_Spine1" 3.995838 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine2" 3.698242 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine4" 5.700890 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Neck1" 5.352852 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Head1" 4.461819 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Clavicle" 4.065388 1.458945 1.500000
+\tforceboneposrot "ValveBiped.Bip01_L_UpperArm" 5.507357 0.000004 -0.000001
+\tforceboneposrot "ValveBiped.Bip01_L_Forearm" 10.907398 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Hand" 10.424324 -0.000008 -0.000027
+\tforceboneposrot "ValveBiped.Bip01_L_Finger4" 2.997274 0.005409 -1.477472
+\tforceboneposrot "ValveBiped.Bip01_L_Finger41" 1.510382 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger42" 0.808655 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger3" 3.305792 0.203112 -0.546730
+\tforceboneposrot "ValveBiped.Bip01_L_Finger31" 1.807182 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger32" 0.966137 0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger2" 3.571512 0.109303 0.409580
+\tforceboneposrot "ValveBiped.Bip01_L_Finger21" 2.150654 -0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger22" 1.152748 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger1" 3.684092 -0.158705 1.419183
+\tforceboneposrot "ValveBiped.Bip01_L_Finger11" 1.701014 -0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger12" 0.994705 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger0" 1.068069 -1.287201 0.981905
+\tforceboneposrot "ValveBiped.Bip01_L_Finger01" 1.836304 -0.000002 -0.000004
+\tforceboneposrot "ValveBiped.Bip01_L_Finger02" 1.223948 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Clavicle" 4.065392 1.458946 -1.500000
+\tforceboneposrot "ValveBiped.Bip01_R_UpperArm" 5.507360 0.000008 -0.000001
+\tforceboneposrot "ValveBiped.Bip01_R_Forearm" 10.907398 0.000000 0.000004
+\tforceboneposrot "ValveBiped.Bip01_R_Hand" 10.424301 -0.000005 0.000019
+\tforceboneposrot "ValveBiped.Bip01_R_Finger4" 2.997293 0.000065 1.477481
+\tforceboneposrot "ValveBiped.Bip01_R_Finger41" 1.510378 -0.000004 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger42" 0.808655 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger3" 3.305817 0.201134 0.547461
+\tforceboneposrot "ValveBiped.Bip01_R_Finger31" 1.807175 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger32" 0.966141 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger2" 3.571524 0.110786 -0.409182
+\tforceboneposrot "ValveBiped.Bip01_R_Finger21" 2.150656 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger22" 1.152752 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger1" 3.684113 -0.153563 -1.419748
+\tforceboneposrot "ValveBiped.Bip01_R_Finger11" 1.701017 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger12" 0.994705 0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger0" 1.068094 -1.283653 -0.986553
+\tforceboneposrot "ValveBiped.Bip01_R_Finger01" 1.836306 -0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger02" 1.223946 0.000000 0.000002
+\tforceboneposrot "ValveBiped.L_weapon_bone" 2.856897 -1.536201 -0.973800
+\tforceboneposrot "ValveBiped.weapon_bone" 2.856895 -1.536198 -0.973800
+\tforceboneposrot "ValveBiped.weapon_bolt_l" 0.000000 0.000000 0.000001'''
+
+	zoeyBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" pos -1.442119 0 35.350025
 \tforceboneposrot "ValveBiped.Bip01_L_Thigh" pos 3.455587 0 0
 \tforceboneposrot "ValveBiped.Bip01_L_Calf" pos 16.572346 0 0
 \tforceboneposrot "ValveBiped.Bip01_L_Foot" pos 16.265829 0 0
@@ -1058,8 +1344,122 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.L_weapon_bone" pos 2.856899 -1.536201 -0.9738
 \tforceboneposrot "ValveBiped.weapon_bolt_l" pos 0 -0.000002 0'''
 
-    # nekoMDLProportionTrickSets = [nickBones, rochelleBones, coachBones, ellisBones, billBones, zoeyBones, louisBones, francisBones]
-    nekoMDLProportionTrickSets = [zoeyBones, zoeyBones, zoeyBones, zoeyBones, zoeyBones, zoeyBones, zoeyBones, zoeyBones] # Placeholder, ёпта. Норм будет уже в понедельник/вторник, скорее всего. Да и мне самому бы это уже надо, я Альву поскорее хочу портировать из GF2 в L4D2 :3
+	louisBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.542624 40.233574
+\tforceboneposrot "ValveBiped.Bip01_L_Thigh" 3.806942 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Calf" 19.263102 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Foot" 17.589098 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Toe0" 6.240661 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Thigh" -3.806942 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Calf" 19.263102 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Foot" 17.589098 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Toe0" 6.240660 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine" 0.000000 4.246162 -0.018825
+\tforceboneposrot "ValveBiped.Bip01_Spine1" 4.195629 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine2" 3.883152 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine4" 5.985935 0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Neck1" 5.620495 -0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Head1" 4.684906 -0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Clavicle" 4.268654 1.531893 1.575000
+\tforceboneposrot "ValveBiped.Bip01_L_UpperArm" 5.782731 0.000004 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Forearm" 11.452770 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Hand" 10.945538 -0.000009 -0.000034
+\tforceboneposrot "ValveBiped.Bip01_L_Finger4" 3.147137 0.005678 -1.551345
+\tforceboneposrot "ValveBiped.Bip01_L_Finger41" 1.585899 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger42" 0.849091 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger3" 3.471081 0.213266 -0.574066
+\tforceboneposrot "ValveBiped.Bip01_L_Finger31" 1.897533 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger32" 1.014450 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger2" 3.750084 0.114767 0.430059
+\tforceboneposrot "ValveBiped.Bip01_L_Finger21" 2.258194 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger22" 1.210384 0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger1" 3.868298 -0.166639 1.490142
+\tforceboneposrot "ValveBiped.Bip01_L_Finger11" 1.786068 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger12" 1.044441 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger0" 1.121475 -1.351564 1.030999
+\tforceboneposrot "ValveBiped.Bip01_L_Finger01" 1.928118 0.000000 0.000004
+\tforceboneposrot "ValveBiped.Bip01_L_Finger02" 1.285141 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Clavicle" 4.268654 1.531894 -1.575000
+\tforceboneposrot "ValveBiped.Bip01_R_UpperArm" 5.782726 0.000000 0.000001
+\tforceboneposrot "ValveBiped.Bip01_R_Forearm" 11.452770 0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Hand" 10.945513 -0.000004 0.000015
+\tforceboneposrot "ValveBiped.Bip01_R_Finger4" 3.147154 0.000071 1.551354
+\tforceboneposrot "ValveBiped.Bip01_R_Finger41" 1.585907 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger42" 0.849087 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger3" 3.471100 0.211191 0.574833
+\tforceboneposrot "ValveBiped.Bip01_R_Finger31" 1.897533 -0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger32" 1.014446 -0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger2" 3.750103 0.116323 -0.429640
+\tforceboneposrot "ValveBiped.Bip01_R_Finger21" 2.258190 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger22" 1.210388 -0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger1" 3.868322 -0.161243 -1.490733
+\tforceboneposrot "ValveBiped.Bip01_R_Finger11" 1.786064 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger12" 1.044445 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger0" 1.121500 -1.347836 -1.035881
+\tforceboneposrot "ValveBiped.Bip01_R_Finger01" 1.928120 0.000000 -0.000002
+\tforceboneposrot "ValveBiped.Bip01_R_Finger02" 1.285141 0.000000 0.000000
+\tforceboneposrot "ValveBiped.L_weapon_bone" 3.349003 -1.371000 0.725001
+\tforceboneposrot "ValveBiped.weapon_bone" 2.856899 -1.536200 -0.973800
+\tforceboneposrot "ValveBiped.weapon_bolt_l" 0.000000 0.000000 0.000001'''
+
+	francisBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.542612 40.233574
+\tforceboneposrot "ValveBiped.Bip01_L_Thigh" 3.806942 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Calf" 19.263105 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Foot" 17.589100 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Toe0" 6.240662 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Thigh" -3.806942 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Calf" 19.263098 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Foot" 17.589096 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Toe0" 6.240662 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine" 0.000000 4.246162 -0.018825
+\tforceboneposrot "ValveBiped.Bip01_Spine1" 4.195629 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine2" 3.883152 0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Spine4" 5.985943 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Neck1" 5.620499 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_Head1" 4.684906 0.000002 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Clavicle" 4.268658 1.531894 1.575000
+\tforceboneposrot "ValveBiped.Bip01_L_UpperArm" 5.782729 -0.000008 0.000001
+\tforceboneposrot "ValveBiped.Bip01_L_Forearm" 11.452765 0.000001 -0.000004
+\tforceboneposrot "ValveBiped.Bip01_L_Hand" 10.945532 -0.000006 -0.000031
+\tforceboneposrot "ValveBiped.Bip01_L_Finger4" 3.147137 0.005676 -1.551344
+\tforceboneposrot "ValveBiped.Bip01_L_Finger41" 1.585899 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger42" 0.849079 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger3" 3.471083 0.213272 -0.574067
+\tforceboneposrot "ValveBiped.Bip01_L_Finger31" 1.897537 -0.000008 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger32" 1.014450 0.000004 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger2" 3.750084 0.114773 0.430058
+\tforceboneposrot "ValveBiped.Bip01_L_Finger21" 2.258194 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger22" 1.210388 0.000008 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger1" 3.868299 -0.166634 1.490139
+\tforceboneposrot "ValveBiped.Bip01_L_Finger11" 1.786062 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger12" 1.044445 -0.000004 0.000000
+\tforceboneposrot "ValveBiped.Bip01_L_Finger0" 1.121477 -1.351563 1.030997
+\tforceboneposrot "ValveBiped.Bip01_L_Finger01" 1.928114 0.000000 -0.000004
+\tforceboneposrot "ValveBiped.Bip01_L_Finger02" 1.285139 0.000000 0.000008
+\tforceboneposrot "ValveBiped.Bip01_R_Clavicle" 4.268658 1.531896 -1.575000
+\tforceboneposrot "ValveBiped.Bip01_R_UpperArm" 5.782726 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Forearm" 11.452768 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Hand" 10.945511 -0.000005 0.000015
+\tforceboneposrot "ValveBiped.Bip01_R_Finger4" 3.147156 0.000069 1.551353
+\tforceboneposrot "ValveBiped.Bip01_R_Finger41" 1.585901 -0.000008 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger42" 0.849083 0.000004 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger3" 3.471104 0.211185 0.574834
+\tforceboneposrot "ValveBiped.Bip01_R_Finger31" 1.897535 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger32" 1.014454 0.000000 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger2" 3.750103 0.116325 -0.429640
+\tforceboneposrot "ValveBiped.Bip01_R_Finger21" 2.258196 0.000008 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger22" 1.210384 0.000004 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger1" 3.868322 -0.161243 -1.490732
+\tforceboneposrot "ValveBiped.Bip01_R_Finger11" 1.786062 -0.000008 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger12" 1.044445 0.000004 -0.000001
+\tforceboneposrot "ValveBiped.Bip01_R_Finger0" 1.121500 -1.347832 -1.035882
+\tforceboneposrot "ValveBiped.Bip01_R_Finger01" 1.928120 -0.000001 0.000000
+\tforceboneposrot "ValveBiped.Bip01_R_Finger02" 1.285143 0.000000 0.000000
+\tforceboneposrot "ValveBiped.weapon_bone" 2.856899 -1.536194 -0.973800
+\tforceboneposrot "ValveBiped.L_weapon_bone" 3.349001 -1.370995 0.724999
+\tforceboneposrot "ValveBiped.weapon_bolt_l" 0.000000 0.000000 0.000000'''
+
+	nekoMDLProportionTrickSets = [nickBones, rochelleBones, coachBones, ellisBones, billBones, zoeyBones, louisBones, francisBones]
+    # nekoMDLProportionTrickSets = [nickBones, rochelleBones, coachBones, ellisBones, zoeyBones, zoeyBones, zoeyBones, zoeyBones] # Почти все кости. Мне самому бы это уже надо, я Альву поскорее хочу портировать из GF2 в L4D2, а не сделав все кости, не могу воспользоваться программой, а значит даже уже сделанными костями Зой не могу воспользоваться :3
     proportionTrick = nekoMDLProportionTrickSets[donorIdx]
 
     nekoMDLWorldTemplate = f'''// Generated by L4D2 Addon.Helper (NekoMDL Template)
@@ -1148,26 +1548,26 @@ $modelname "!/survivor_{charName}.mdl" // Comment this and uncomment modelname b
 
 $Model "{charName}" "{charName}_reference.dmx" {{ // Change it in case you named .dmx different
 	
-	eyeball righteye "ValveBiped.Bip01_Head1" -1.36981 -3.08 61.067 "eye_r" 1 4 "iris_unused" 1
-	eyeball lefteye "ValveBiped.Bip01_Head1" 1.36981 -3.08 61.067 "eye_l" 1 -4 "iris_unused" 1
+\teyeball righteye "ValveBiped.Bip01_Head1" -1.36981 -3.08 61.067 "eye_r" 1 4 "iris_unused" 1
+\teyeball lefteye "ValveBiped.Bip01_Head1" 1.36981 -3.08 61.067 "eye_l" 1 -4 "iris_unused" 1
 
-	mouth 0 "mouth" "ValveBiped.Bip01_Head1" 0 1 0
-	
-	flexpair browsad
-	flexpair browup
-	flexpair browangry
-	flexpair mouthA
-	flexpair mouthE
-	flexpair mouthO
-	flexpair mouthsmile
-	flexpair mouthsad
-	flex mouthsurprised
-	flex mouthbite
-	flexpair eyeblink
-	
-	noautodmxrules	
-	$include "QCIs/facerules.qci" // Check if this file and folder does exist.
-	$include "QCIs/bodyrules.qci" // Check if this file and folder does exist.
+\tmouth 0 "mouth" "ValveBiped.Bip01_Head1" 0 1 0
+
+\tflexpair browsad
+\tflexpair browup
+\tflexpair browangry
+\tflexpair mouthA
+\tflexpair mouthE
+\tflexpair mouthO
+\tflexpair mouthsmile
+\tflexpair mouthsad
+\tflex mouthsurprised
+\tflex mouthbite
+\tflexpair eyeblink
+
+\tnoautodmxrules	
+\t$include "QCIs/facerules.qci" // Check if this file and folder does exist.
+\t$include "QCIs/bodyrules.qci" // Check if this file and folder does exist.
 }}
 
 $SurfaceProp "flesh"
@@ -1222,12 +1622,13 @@ $sequence "proportions" {{ // In case of StudioMDL, you prepare proportion trick
 \tdelta
 }}'''
     nekoMDLViewTemplate = f'''// Generated by L4D2 Addon.Helper (NekoMDL Template)
-    $ModelName "!/v_arms_{charName}.mdl"
-    //$ModelName "weapons/arms/v_arms_{donorCodeName}.mdl"
+	
+$ModelName "!/v_arms_{charName}.mdl"
+//$ModelName "weapons/arms/v_arms_{donorCodeName}.mdl"
 
 $BodyGroup "arms"
 {{
-	studio "v_arms_{charName}.dmx" // Change it in case you named .dmx different
+\tstudio "v_arms_{charName}.dmx" // Change it in case you named .dmx different
 }}
 
 $SurfaceProp "default"
@@ -1244,18 +1645,19 @@ $CDMaterials "survivors/{charName}/"
 // Add your $jigglebone blocks below
 
 $Sequence "idle" {{
-	"v_arms_{charName}.dmx" // Change it in case you named .dmx different
-	fadein 0.2
-	fadeout 0.2
-	fps 30
+\t"v_arms_{charName}.dmx" // Change it in case you named .dmx different
+\tfadein 0.2
+\tfadeout 0.2
+\tfps 30
 }}'''
     studioMDLViewTemplate = f'''// Generated by L4D2 Addon.Helper (Standard StudioMDL Template)
-    $ModelName "!/v_arms_{charName}.mdl"
-    //$ModelName "weapons/arms/v_arms_{donorCodeName}.mdl"
+
+$ModelName "!/v_arms_{charName}.mdl"
+//$ModelName "weapons/arms/v_arms_{donorCodeName}.mdl"
 
 $BodyGroup "arms"
 {{
-	studio "v_arms_{charName}.dmx" // Change it in case you named .dmx different
+\tstudio "v_arms_{charName}.dmx" // Change it in case you named .dmx different
 }}
 
 $SurfaceProp "default"
@@ -1272,10 +1674,10 @@ $CDMaterials "survivors/{charName}/"
 // Add your $jigglebone blocks below
 
 $Sequence "idle" {{
-	"v_arms_{charName}.dmx" // Change it in case you named .dmx different
-	fadein 0.2
-	fadeout 0.2
-	fps 30
+\t"v_arms_{charName}.dmx" // Change it in case you named .dmx different
+\tfadein 0.2
+\tfadeout 0.2
+\tfps 30
 }}'''
 
     templates = {

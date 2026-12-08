@@ -1001,7 +1001,7 @@ $BoneMerge "ValveBiped.Bip01_R_UpperArm"
 $BoneMerge "ValveBiped.Bip01_R_Forearm"
 $BoneMerge "ValveBiped.weapon_bone"'''
 
-	nickBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.516773 38.317692
+    nickBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.516773 38.317692
 \tforceboneposrot "ValveBiped.Bip01_L_Thigh" 3.625659 0.000000 0.000000
 \tforceboneposrot "ValveBiped.Bip01_L_Calf" 18.345819 0.000000 0.000000
 \tforceboneposrot "ValveBiped.Bip01_L_Foot" 16.751528 0.000000 0.000000
@@ -1058,7 +1058,7 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.weapon_bone" 2.856895 -1.536198 -0.973800
 \tforceboneposrot "ValveBiped.weapon_bolt_l" 0.000000 0.000000 0.000001'''
 
-	rochelleBones= '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.458894 34.026112
+    rochelleBones= '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.458894 34.026112
 \tforceboneposrot "ValveBiped.Bip01_Spine" 0.000000 3.591042 -0.015921
 \tforceboneposrot "ValveBiped.Bip01_Spine1" 3.548302 0.000000 0.000000
 \tforceboneposrot "ValveBiped.Bip01_Spine2" 3.284046 0.000001 0.000000
@@ -1115,7 +1115,7 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.weapon_bone" 2.856897 -1.536200 -0.973800
 \tforceboneposrot "ValveBiped.weapon_bolt_l" 0.000000 -0.000002 0.000000'''
 
-	coachBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.542612 40.233574
+    coachBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.542612 40.233574
 \tforceboneposrot "ValveBiped.Bip01_Spine" 0.000000 4.246162 -0.018825
 \tforceboneposrot "ValveBiped.Bip01_Spine1" 4.195629 0.000000 0.000000
 \tforceboneposrot "ValveBiped.Bip01_Spine2" 3.883152 0.000001 0.000000
@@ -1172,7 +1172,7 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.weapon_bone" 2.856895 -1.536201 -0.973800
 \tforceboneposrot "ValveBiped.weapon_bolt_l" -0.000002 0.000000 0.000001'''
 
-	ellisBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.493518 36.593395
+    ellisBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.493518 36.593395
 \tforceboneposrot "ValveBiped.Bip01_Spine" 0.000000 3.861988 -0.017122
 \tforceboneposrot "ValveBiped.Bip01_Spine1" 3.816021 0.000000 0.000000
 \tforceboneposrot "ValveBiped.Bip01_Spine2" 3.531826 0.000000 0.000000
@@ -1230,7 +1230,7 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.forward" 2.000000 -3.000000 0.000000
 \tforceboneposrot "ValveBiped.weapon_bolt_l" -0.000002 0.000000 0.000000'''
 
-	billBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.516773 38.317692
+    billBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.516773 38.317692
 \tforceboneposrot "ValveBiped.Bip01_L_Thigh" 3.625659 0.000000 0.000000
 \tforceboneposrot "ValveBiped.Bip01_L_Calf" 18.345819 0.000000 0.000000
 \tforceboneposrot "ValveBiped.Bip01_L_Foot" 16.751528 0.000000 0.000000
@@ -1287,7 +1287,7 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.weapon_bone" 2.856895 -1.536198 -0.973800
 \tforceboneposrot "ValveBiped.weapon_bolt_l" 0.000000 0.000000 0.000001'''
 
-	zoeyBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" pos -1.442119 0 35.350025
+    zoeyBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" pos -1.442119 0 35.350025
 \tforceboneposrot "ValveBiped.Bip01_L_Thigh" pos 3.455587 0 0
 \tforceboneposrot "ValveBiped.Bip01_L_Calf" pos 16.572346 0 0
 \tforceboneposrot "ValveBiped.Bip01_L_Foot" pos 16.265829 0 0
@@ -1344,7 +1344,7 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.L_weapon_bone" pos 2.856899 -1.536201 -0.9738
 \tforceboneposrot "ValveBiped.weapon_bolt_l" pos 0 -0.000002 0'''
 
-	louisBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.542624 40.233574
+    louisBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.542624 40.233574
 \tforceboneposrot "ValveBiped.Bip01_L_Thigh" 3.806942 0.000000 0.000000
 \tforceboneposrot "ValveBiped.Bip01_L_Calf" 19.263102 0.000000 0.000000
 \tforceboneposrot "ValveBiped.Bip01_L_Foot" 17.589098 0.000000 0.000000
@@ -1401,7 +1401,7 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.weapon_bone" 2.856899 -1.536200 -0.973800
 \tforceboneposrot "ValveBiped.weapon_bolt_l" 0.000000 0.000000 0.000001'''
 
-	francisBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.542612 40.233574
+    francisBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.542612 40.233574
 \tforceboneposrot "ValveBiped.Bip01_L_Thigh" 3.806942 0.000000 0.000000
 \tforceboneposrot "ValveBiped.Bip01_L_Calf" 19.263105 0.000000 0.000000
 \tforceboneposrot "ValveBiped.Bip01_L_Foot" 17.589100 0.000000 0.000000
@@ -1458,7 +1458,7 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.L_weapon_bone" 3.349001 -1.370995 0.724999
 \tforceboneposrot "ValveBiped.weapon_bolt_l" 0.000000 0.000000 0.000000'''
 
-	nekoMDLProportionTrickSets = [nickBones, rochelleBones, coachBones, ellisBones, billBones, zoeyBones, louisBones, francisBones]
+    nekoMDLProportionTrickSets = [nickBones, rochelleBones, coachBones, ellisBones, billBones, zoeyBones, louisBones, francisBones]
     # nekoMDLProportionTrickSets = [nickBones, rochelleBones, coachBones, ellisBones, zoeyBones, zoeyBones, zoeyBones, zoeyBones] # Почти все кости. Мне самому бы это уже надо, я Альву поскорее хочу портировать из GF2 в L4D2, а не сделав все кости, не могу воспользоваться программой, а значит даже уже сделанными костями Зой не могу воспользоваться :3
     proportionTrick = nekoMDLProportionTrickSets[donorIdx]
 

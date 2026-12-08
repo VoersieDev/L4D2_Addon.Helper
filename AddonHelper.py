@@ -1,5 +1,4 @@
-# Version: 1.1.2
-
+# Version: 1.2.0-beta
 import os
 import shutil
 import subprocess
@@ -15,7 +14,7 @@ L4D2 Addon.Helper
 © VoersieDEV
 """
 
-VERSION = "1.1.2"
+VERSION = "1.2.0-beta"
 username = os.getenv("USERNAME", "User")  # DO NOT TOUCH THIS
 
 SURVIVORS_DATA = {
@@ -44,6 +43,11 @@ folderName = None  # AND THIS ALSO IS FORBIDDEN TO BE TOUCHED
 
 # Helper functions under the hood
 
+def parseVersion(v):
+    base, *pre = v.lstrip("v").split("-", 1)
+    nums = tuple(map(int, base.split(".")))
+    return nums, (0 if pre else 1)
+
 def checkUpdates():
     url = f"https://api.github.com/repos/VoersieDEV/L4D2_Addon.Helper/releases/latest"
     try:
@@ -51,11 +55,18 @@ def checkUpdates():
         with urllib.request.urlopen(req, timeout=3) as response:
             data = json.loads(response.read().decode("utf-8"))
             latestVersion = data.get("tag_name", "").lstrip("v")
-            if latestVersion and latestVersion != VERSION:
-                print(f"[UPDATE] New version available: v{latestVersion} (Current: v{VERSION})")
-                print(f"[UPDATE] Download: {data.get('html_url')}\n")
-            else:
-                print(f"[UPDATE] You are up-to-date! (Current version: v{VERSION})")
+            if latestVersion:
+                latestParsed = parseVersion(latestVersion)
+                currentParsed = parseVersion(VERSION)
+
+                if latestParsed > currentParsed:
+                    print(f"[UPDATE] New version available: v{latestVersion} (Current: v{VERSION})")
+                    print(f"[UPDATE] Download: {data.get('html_url')}\n")
+                elif latestParsed < currentParsed:
+                    print(f"[UPDATE] You have beta version. Better install stable: v{latestVersion} (Current: v{VERSION})")
+                    print(f"[UPDATE] Download: {data.get('html_url')}\n")
+                else:
+                    print(f"[UPDATE] You are up-to-date! (Current version: v{VERSION})")
     except Exception:
         pass
 
@@ -583,7 +594,7 @@ def autoGenVMT():
 \t{{
 \t"$BaseTexture"\t\t\t\t\t\t"{texBase}_d"
 \t"$BumpMap"\t\t\t\t\t\t\t"dev/flat_normal"
-\t"$LightWarpTexture"\t\t\t\t"survivrs/{charClean}/shader"
+\t"$LightWarpTexture"\t\t\t\t"survivors/{charClean}/shader"
 \t"$NoDecal"\t\t\t\t\t\t\t"1"
 
 \t"$Phong"\t\t\t\t\t\t\t"1"
@@ -628,6 +639,669 @@ def autoGenVMT():
     print(f"[SUCCESS] {materialSubtype}.vmt saved to: {materialPath}")
     pauseAndClear("mod menu")
 
+def autoGenQC():
+    global folderName
+
+    charNameRaw, replaceNameRaw = folderName.split('_', 1)
+    charName = charNameRaw.replace(" ", "")
+    replaceName = replaceNameRaw.replace(" ", "")
+
+    print('''
+        QC Style:
+        1 - Standard (old, gold StudioMDL.exe) (Default)
+        2 - NekoMDL
+        3 - Info
+        0 - Cancel
+    ''')
+
+    modRoot = f"{charName}_{replaceName}"
+
+    styleChoice = input()
+
+    if styleChoice.replace(" ", "") in ["1", ""]:
+        QCType = "std"
+    elif styleChoice == "2":
+        QCType = "nekomdl"
+    elif styleChoice == "3":
+        clearConsole()
+        print("Tip: For anime models use NekoMDL. For viewmodels it's UNNECESSARY! Just use standard.")
+        pauseAndClear("mod menu")
+        return
+    elif styleChoice == "0":
+        clearConsole()
+        return
+    else:
+        clearConsole()
+        print("\nInvalid choice. Try again.")
+        return
+
+    print('''
+        QC Style:
+        1 - Worldmodel (Default)
+        2 - Viewmodel
+        0 - Cancel
+    ''')
+
+    styleChoice = input().strip()
+
+    if styleChoice.replace(" ", "") in ["1", ""]:
+        isViewmodel = False
+    elif styleChoice == "2":
+        isViewmodel = True
+    elif styleChoice == "0":
+        clearConsole()
+        return
+    else:
+        clearConsole()
+        print("\nInvalid choice. Try again.")
+        return
+
+    modeKey = "view" if isViewmodel else "world"
+    activeMapping = {survivor: codes[modeKey] for survivor, codes in SURVIVORS_DATA.items()}
+
+    print("\nWhose BASE set of animations will be used in this .qc file as donor?")
+    survivorList = list(activeMapping.keys())
+    for idx, s in enumerate(survivorList, 1):
+        print(f"{idx} - {s}")
+
+    try:
+        donorIdx = int(input("Select a survivor-donor (For now only Zoey available): ")) - 1
+        if donorIdx < 0: raise IndexError
+        donorName = survivorList[donorIdx]
+        donorCodeName = activeMapping[donorName]
+    except (ValueError, IndexError):
+        print("[ERROR] Invalid donor selection.")
+        return
+
+    targetFolder = MODS_PATH / modRoot / "Decompiled"
+
+    commonBonesAndStuff = '''$UnlockDefineBones
+$DefineBone "ValveBiped.Bip01_Pelvis" "" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Thigh" "ValveBiped.Bip01_Pelvis" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Calf" "ValveBiped.Bip01_L_Thigh" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Foot" "ValveBiped.Bip01_L_Calf" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Toe0" "ValveBiped.Bip01_L_Foot" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Thigh" "ValveBiped.Bip01_Pelvis" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Calf" "ValveBiped.Bip01_R_Thigh" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Foot" "ValveBiped.Bip01_R_Calf" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Toe0" "ValveBiped.Bip01_R_Foot" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_Spine" "ValveBiped.Bip01_Pelvis" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_Spine1" "ValveBiped.Bip01_Spine" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_Spine2" "ValveBiped.Bip01_Spine1" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_Spine4" "ValveBiped.Bip01_Spine2" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_Neck1" "ValveBiped.Bip01_Spine4" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_Head1" "ValveBiped.Bip01_Neck1" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Clavicle" "ValveBiped.Bip01_Spine4" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_UpperArm" "ValveBiped.Bip01_L_Clavicle" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Forearm" "ValveBiped.Bip01_L_UpperArm" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Hand" "ValveBiped.Bip01_L_Forearm" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger4" "ValveBiped.Bip01_L_Hand" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger41" "ValveBiped.Bip01_L_Finger4" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger42" "ValveBiped.Bip01_L_Finger41" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger3" "ValveBiped.Bip01_L_Hand" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger31" "ValveBiped.Bip01_L_Finger3" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger32" "ValveBiped.Bip01_L_Finger31" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger2" "ValveBiped.Bip01_L_Hand" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger21" "ValveBiped.Bip01_L_Finger2" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger22" "ValveBiped.Bip01_L_Finger21" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger1" "ValveBiped.Bip01_L_Hand" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger11" "ValveBiped.Bip01_L_Finger1" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger12" "ValveBiped.Bip01_L_Finger11" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger0" "ValveBiped.Bip01_L_Hand" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger01" "ValveBiped.Bip01_L_Finger0" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger02" "ValveBiped.Bip01_L_Finger01" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Clavicle" "ValveBiped.Bip01_Spine4" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_UpperArm" "ValveBiped.Bip01_R_Clavicle" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Forearm" "ValveBiped.Bip01_R_UpperArm" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Hand" "ValveBiped.Bip01_R_Forearm" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger4" "ValveBiped.Bip01_R_Hand" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger41" "ValveBiped.Bip01_R_Finger4" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger42" "ValveBiped.Bip01_R_Finger41" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger3" "ValveBiped.Bip01_R_Hand" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger31" "ValveBiped.Bip01_R_Finger3" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger32" "ValveBiped.Bip01_R_Finger31" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger2" "ValveBiped.Bip01_R_Hand" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger21" "ValveBiped.Bip01_R_Finger2" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger22" "ValveBiped.Bip01_R_Finger21" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger1" "ValveBiped.Bip01_R_Hand" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger11" "ValveBiped.Bip01_R_Finger1" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger12" "ValveBiped.Bip01_R_Finger11" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger0" "ValveBiped.Bip01_R_Hand" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger01" "ValveBiped.Bip01_R_Finger0" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger02" "ValveBiped.Bip01_R_Finger01" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.attachment_bandage_armL" "ValveBiped.Bip01_L_Forearm" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.attachment_bandage_legL" "ValveBiped.Bip01_L_Thigh" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.attachment_bandage_legR" "ValveBiped.Bip01_R_Thigh" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.attachment_armL_T" "ValveBiped.Bip01_L_Forearm" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.attachment_armR_T" "ValveBiped.Bip01_R_Forearm" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.weapon_bone" "ValveBiped.Bip01_R_Hand" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.weapon_bone_Clip" "ValveBiped.weapon_bone" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.L_weapon_bone" "ValveBiped.Bip01_L_Hand" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.forward" "ValveBiped.Bip01_Head1" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.weapon_bone_extra" "ValveBiped.weapon_bone" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.weapon_bone_Clip2" "ValveBiped.Bip01_L_Hand" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.weapon_bone_Clip2_Bullets" "ValveBiped.weapon_bone_Clip2" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.weapon_bolt_l" "ValveBiped.Bip01_L_Hand" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.weapon_bone_Clip_Bullets" "ValveBiped.weapon_bone_Clip" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.weapon_bolt" "ValveBiped.weapon_bone" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.weapon_bolt_opposite" "ValveBiped.weapon_bone" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.weapon_charger" "ValveBiped.weapon_bone" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Ulna" "ValveBiped.Bip01_L_Forearm" 1 1 4 5 1 4 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Ulna" "ValveBiped.Bip01_R_Forearm" 1 1 4 5 1 4 0 0 0 0 0 0
+
+$Attachment "eyes" "ValveBiped.Bip01_Head1" 2.65 -1.23 0.00 rotate 0 -90 -90
+$Attachment "mouth" "ValveBiped.Bip01_Head1" 0.8 -5.8 -0.15 rotate 0 -80 -90
+$Attachment "legR" "ValveBiped.Bip01_R_Thigh" 0 0 0 rotate 0 0 0
+$Attachment "legR_B" "ValveBiped.attachment_bandage_legR" 0 0 0 rotate -90 -90 0
+$Attachment "molotov" "ValveBiped.Bip01_Pelvis" 6.25 3.04 -2.85 rotate 26.07 5.23 -89.64
+$Attachment "pills" "ValveBiped.Bip01_Pelvis" -5.11 -0.49 3.22 rotate -0.71 177.48 91.57
+$Attachment "grenade" "ValveBiped.Bip01_Pelvis" 5.55 4.03 2.44 rotate 0 0 -90
+$attachment "pistol" "ValveBiped.Bip01_R_Thigh" -3.47 2.15 -5.69 rotate -3.66 -0.47 88.48
+$Attachment "primary" "ValveBiped.Bip01_Spine4" 4.21 -2.88 -2.7 rotate -15.77 -173.22 167.93
+$Attachment "medkit" "ValveBiped.Bip01_Spine4" -0.85 -5.42 -2.32 rotate 5.03 88.01 0
+$Attachment "R_shoulderBladeAim" "ValveBiped.Bip01_Spine" 0 0 0 rotate 0 0 0
+$Attachment "L_shoulderBladeAim" "ValveBiped.Bip01_Spine" 0 0 0 rotate 0 0 0
+$Attachment "melee" "ValveBiped.Bip01_Spine4" 2.64 -4.1 4.45 rotate 24 175 97
+$Attachment "lfoot" "ValveBiped.Bip01_L_Foot" 0 5 0 rotate 0 0 0
+$Attachment "rfoot" "ValveBiped.Bip01_R_Foot" 0 5 0 rotate 0 0 0
+$Attachment "muzzle_flash" "ValveBiped.Bip01_L_Hand" 0 0 0 rotate 0 0 0
+$Attachment "survivor_neck" "ValveBiped.Bip01_Neck1" 0 0 0 rotate 0 0 0
+$Attachment "forward" "ValveBiped.forward" 0 0 0 rotate 0 0 0
+$Attachment "bleedout" "ValveBiped.Bip01_Pelvis" 9.5 10 5 rotate 0 0 0
+$Attachment "survivor_light" "ValveBiped.Bip01_Spine2" 6 24 0 rotate 0 0 0
+$Attachment "legL_B" "ValveBiped.attachment_bandage_legL" 0 0 0 rotate -90 -90 0
+$Attachment "armL_B" "ValveBiped.attachment_bandage_armL" 0 0 0 rotate -90 -90 0
+$Attachment "armL_T" "ValveBiped.attachment_armL_T" 0 0 0 rotate -90 -90 0
+$Attachment "armR_T" "ValveBiped.attachment_armR_T" 0 0 0 rotate -90 -90 0
+$Attachment "armL" "ValveBiped.Bip01_L_Forearm" 0 0 0 rotate 0 0 0
+$Attachment "legL" "ValveBiped.Bip01_L_Calf" 0 0 0 rotate 0 0 0
+$Attachment "thighL" "ValveBiped.Bip01_L_Thigh" 0 0 0 rotate 0 0 0
+$Attachment "spine" "ValveBiped.Bip01_Spine" 0 0 0 rotate -90 -90 0
+
+$CBox 0 0 0 0 0 0
+$BBox -13 -13 0 13 13 72
+
+$HBoxSet "L4D"
+$HBox 3 "ValveBiped.Bip01_Pelvis" -6 -4.5 -4.5 6 4.5 4.5
+$HBox 6 "ValveBiped.Bip01_L_Thigh" 5 -3.4 -2.85 19 2.6 2.15
+$HBox 6 "ValveBiped.Bip01_L_Calf" 0.5 -1.5 -2 19.5 2.5 2
+$HBox 6 "ValveBiped.Bip01_L_Toe0" -3.5 -0.5 -1.35 1.5 1.5 2.45
+$HBox 7 "ValveBiped.Bip01_R_Thigh" 5 -3.4 -2.85 19 2.6 2.15
+$HBox 7 "ValveBiped.Bip01_R_Calf" 0.5 -1.5 -2 19.5 2.5 2
+$HBox 7 "ValveBiped.Bip01_R_Toe0" -3.5 -0.5 -1.35 1.5 1.5 2.45
+$HBox 3 "ValveBiped.Bip01_Spine1" -5 -3 -5.5 5 5 5.5
+$HBox 2 "ValveBiped.Bip01_Spine2" -2.5 -3.25 -5.75 11.5 5.25 5.75
+$HBox 1 "ValveBiped.Bip01_Neck1" 0 -2 -2 4 2 2
+$HBox 1 "ValveBiped.Bip01_Head1" -0.8 -3.8 -3.05 7.2 4.2 2.45
+$HBox 4 "ValveBiped.Bip01_L_UpperArm" 0 -1.9 -1.8 11 1.7 1.8
+$HBox 4 "ValveBiped.Bip01_L_Forearm" 0.5 -1.5 -1.5 11.5 1.5 1.5
+$HBox 4 "ValveBiped.Bip01_L_Hand" 1.06 -1.29 -2.15 5.56 0.41 1.05
+$HBox 5 "ValveBiped.Bip01_R_UpperArm" 0 -1.9 -1.8 11 1.7 1.8
+$HBox 5 "ValveBiped.Bip01_R_Forearm" 0.5 -1.5 -1.5 11.5 1.5 1.5
+$HBox 5 "ValveBiped.Bip01_R_Hand" 1.06 -1.29 -2.15 5.56 0.41 1.05
+$SkipBoneInBBox
+
+$BoneMerge "ValveBiped.Bip01_Pelvis"
+$BoneMerge "ValveBiped.Bip01_Spine"
+$BoneMerge "ValveBiped.Bip01_Spine1"
+$BoneMerge "ValveBiped.Bip01_Spine2"
+$BoneMerge "ValveBiped.Bip01_Spine4"
+$BoneMerge "ValveBiped.Bip01_L_Clavicle"
+$BoneMerge "ValveBiped.Bip01_L_UpperArm"
+$BoneMerge "ValveBiped.Bip01_L_Forearm"
+$BoneMerge "ValveBiped.Bip01_L_Hand"
+$BoneMerge "ValveBiped.Bip01_L_Finger4"
+$BoneMerge "ValveBiped.Bip01_L_Finger41"
+$BoneMerge "ValveBiped.Bip01_L_Finger42"
+$BoneMerge "ValveBiped.Bip01_L_Finger3"
+$BoneMerge "ValveBiped.Bip01_L_Finger31"
+$BoneMerge "ValveBiped.Bip01_L_Finger32"
+$BoneMerge "ValveBiped.Bip01_L_Finger2"
+$BoneMerge "ValveBiped.Bip01_L_Finger21"
+$BoneMerge "ValveBiped.Bip01_L_Finger22"
+$BoneMerge "ValveBiped.Bip01_L_Finger1"
+$BoneMerge "ValveBiped.Bip01_L_Finger11"
+$BoneMerge "ValveBiped.Bip01_L_Finger12"
+$BoneMerge "ValveBiped.Bip01_L_Finger0"
+$BoneMerge "ValveBiped.Bip01_L_Finger01"
+$BoneMerge "ValveBiped.Bip01_L_Finger02"
+$BoneMerge "ValveBiped.Bip01_R_Clavicle"
+$BoneMerge "ValveBiped.Bip01_R_UpperArm"
+$BoneMerge "ValveBiped.Bip01_R_Forearm"
+$BoneMerge "ValveBiped.Bip01_R_Hand"
+$BoneMerge "ValveBiped.Bip01_R_Finger4"
+$BoneMerge "ValveBiped.Bip01_R_Finger41"
+$BoneMerge "ValveBiped.Bip01_R_Finger42"
+$BoneMerge "ValveBiped.Bip01_R_Finger3"
+$BoneMerge "ValveBiped.Bip01_R_Finger31"
+$BoneMerge "ValveBiped.Bip01_R_Finger32"
+$BoneMerge "ValveBiped.Bip01_R_Finger2"
+$BoneMerge "ValveBiped.Bip01_R_Finger21"
+$BoneMerge "ValveBiped.Bip01_R_Finger22"
+$BoneMerge "ValveBiped.Bip01_R_Finger1"
+$BoneMerge "ValveBiped.Bip01_R_Finger11"
+$BoneMerge "ValveBiped.Bip01_R_Finger12"
+$BoneMerge "ValveBiped.Bip01_R_Finger0"
+$BoneMerge "ValveBiped.Bip01_R_Finger01"
+$BoneMerge "ValveBiped.Bip01_R_Finger02"
+$BoneMerge "ValveBiped.weapon_bone"
+$BoneMerge "ValveBiped.weapon_bone_Clip"
+$BoneMerge "ValveBiped.L_weapon_bone"
+$BoneMerge "ValveBiped.weapon_bone_extra"
+$BoneMerge "ValveBiped.weapon_bone_Clip2"
+$BoneMerge "ValveBiped.weapon_bone_Clip2_Bullets"
+$BoneMerge "ValveBiped.weapon_bolt_l"
+$BoneMerge "ValveBiped.weapon_bone_Clip_Bullets"
+$BoneMerge "ValveBiped.weapon_bolt"
+$BoneMerge "ValveBiped.weapon_bolt_opposite"
+$BoneMerge "ValveBiped.weapon_charger"
+$BoneMerge "ValveBiped.Bip01_L_Ulna"
+$BoneMerge "ValveBiped.Bip01_R_Ulna"'''
+    viewmodelBonesAndStuff = '''$CBox 0 0 0 0 0 0
+
+$BBox -5.364 -19.399 0 3.309 19.248 61.535
+
+$UnlockDefineBones
+$DefineBone "ValveBiped.Bip01_R_Finger0" "" -15.945313 -1.421875 38.125 58.986463 -124.868412 55.085766 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger01" "ValveBiped.Bip01_R_Finger0" 1.836302 0 0 10.778428 -10.615991 -0.000001 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger02" "ValveBiped.Bip01_R_Finger01" 1.223951 -0.000002 -0.000002 2.328853 11.249058 0 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger31" "" -18.0625 0.145142 34.5625 63.481315 -11.33855 -99.791714 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger32" "ValveBiped.Bip01_R_Finger31" 0.966137 -0.000003 0 -0.559037 -13.904482 -0.138371 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_UpperArm" "" 6.441406 2.738281 57.9375 60.999265 -8.793928 -7.705422 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Forearm" "ValveBiped.Bip01_L_UpperArm" 10.907391 0 0.000004 -0.000002 -7.202481 0 0 0 0 0 0 0
+$definebone "ValveBiped.Bip01_L_Driven_ulna" "ValveBiped.Bip01_L_Forearm" 6.868282 -0.000037 0 5.999909 6.999761 78.895781 0 0 0 0 0 0
+$definebone "ValveBiped.Bip01_L_Forearm_driven" "ValveBiped.Bip01_L_Forearm" 3.35841 -0.030857 0.000027 5.999945 6.999816 78.518366 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Hand" "ValveBiped.Bip01_L_Forearm" 10.424316 -0.000008 -0.000031 6.507308 7.122667 78.669798 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger4" "ValveBiped.Bip01_L_Hand" 2.997271 0.005411 -1.47747 8.213343 -12.990148 11.74243 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger41" "ValveBiped.Bip01_L_Finger4" 1.510384 0.000002 0 0.955229 -34.3746 0.653403 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger42" "ValveBiped.Bip01_L_Finger41" 0.808659 0.000004 0 -10.048544 -17.354288 -3.12107 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger3" "ValveBiped.Bip01_L_Hand" 3.305796 0.20311 -0.546731 5.954116 -16.778199 11.337861 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger31" "ValveBiped.Bip01_L_Finger3" 1.807182 0.000002 0 -5.063461 -30.512972 -2.977602 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger32" "ValveBiped.Bip01_L_Finger31" 0.966148 0.000004 0 0.559031 -13.904465 0.138376 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger2" "ValveBiped.Bip01_L_Hand" 3.571514 0.109303 0.40958 3.893588 -14.791073 10.7303 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger21" "ValveBiped.Bip01_L_Finger2" 2.150652 -0.000004 0 -3.09266 -37.967167 -2.410837 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger22" "ValveBiped.Bip01_L_Finger21" 1.152748 0.000002 0 0.688629 -8.970352 0.10869 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger1" "ValveBiped.Bip01_L_Hand" 3.684097 -0.158705 1.419181 1.961116 -11.693714 10.35272 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger11" "ValveBiped.Bip01_L_Finger1" 1.701017 0 0 3.669043 -38.756242 2.94082 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger12" "ValveBiped.Bip01_L_Finger11" 0.994701 0 0 2.209314 -1.896549 0.073162 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger0" "ValveBiped.Bip01_L_Hand" 1.068073 -1.287201 0.981902 -19.741829 -7.111201 97.051428 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger01" "ValveBiped.Bip01_L_Finger0" 1.836304 0 0.000004 -10.778413 -10.615988 0.000006 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Finger02" "ValveBiped.Bip01_L_Finger01" 1.223942 -0.000001 -0.000002 -2.328828 11.249045 0.00001 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger12" "" -17.859375 -1.956055 33.625 59.904058 5.999097 -91.055895 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Hand" "" -16.578125 -0.139404 39.4375 67.417765 -168.733949 111.051882 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger4" "ValveBiped.Bip01_R_Hand" 2.997301 0.000061 1.477481 -8.213409 -12.989928 -11.535186 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger41" "ValveBiped.Bip01_R_Finger4" 1.51038 -0.000004 0 -0.955239 -34.3746 -0.653402 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger42" "ValveBiped.Bip01_R_Finger41" 0.808651 -0.000001 0 10.048538 -17.354261 3.121073 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger3" "ValveBiped.Bip01_R_Hand" 3.305811 0.201136 0.547462 -5.954235 -16.777979 -11.130624 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger2" "ValveBiped.Bip01_R_Hand" 3.571526 0.110785 -0.409181 -3.893707 -14.790904 -10.523115 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger21" "ValveBiped.Bip01_R_Finger2" 2.150654 0 0 3.092654 -37.967167 2.410832 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger22" "ValveBiped.Bip01_R_Finger21" 1.152756 -0.000002 0 -0.688642 -8.970351 -0.108693 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger1" "ValveBiped.Bip01_R_Hand" 3.68412 -0.153564 -1.419746 -1.961176 -11.693496 -10.145478 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Finger11" "ValveBiped.Bip01_R_Finger1" 1.701017 0 0 -3.669052 -38.756245 -2.940825 0 0 0 0 0 0
+$DefineBone "ValveBiped.Camera" "" 0 0.000018 56.084805 0 0 89.999975 0 0 0 0 0 0
+$DefineBone "ValveBiped.attach_camera" "ValveBiped.Camera" 0 0 0 -90.000003 0.000003 0 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01" "" 0 0.516602 38.875 0.000172 -0.000172 89.99975 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_Spine" "ValveBiped.Bip01" 0 4.043964 -0.017929 4.766608 89.999982 89.999982 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_Spine1" "ValveBiped.Bip01_Spine" 3.995838 0 0 0 -9.852981 0 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_Spine2" "ValveBiped.Bip01_Spine1" 3.698242 -0.000001 0 0 -0.906991 0 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_Spine4" "ValveBiped.Bip01_Spine2" 5.700882 0 0 0 28.37167 0 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_L_Clavicle" "ValveBiped.Bip01_Spine4" 4.065392 1.458945 1.5 -63.875287 -147.035791 50.277504 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Clavicle" "ValveBiped.Bip01_Spine4" 4.065388 1.458945 -1.5 63.875294 -147.03575 -54.583279 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_UpperArm" "ValveBiped.Bip01_R_Clavicle" 5.507359 -0.000004 -0.000004 22.698474 -42.953704 82.694985 0 0 0 0 0 0
+$DefineBone "ValveBiped.Bip01_R_Forearm" "ValveBiped.Bip01_R_UpperArm" 10.907383 -0.000001 -0.000011 0.000027 -7.202486 0.000006 0 0 0 0 0 0
+$definebone "ValveBiped.Bip01_R_Driven_ulna" "ValveBiped.Bip01_R_Forearm" 6.694321 -0.000066 0.000004 -6.014838 7.005303 -79.112059 0 0 0 0 0 0
+$definebone "ValveBiped.Bip01_R_Forearm_driven" "ValveBiped.Bip01_R_Forearm" 3.201679 -0.000032 0.000004 -6.000135 6.999249 -78.603497 0 0 0 0 0 0
+$DefineBone "ValveBiped.weapon_bone" "ValveBiped.Bip01" 8.329032 7.655514 0 -89.999982 -89.745988 0 0 0 0 0 0 0
+$DefineBone "ValveBiped.attach_shell_eject" "ValveBiped.weapon_bone" 0 3.003862 1.610718 0 90.000003 -90.000003 0 0 0 0 0 0
+$DefineBone "ValveBiped.attach_muzzle" "ValveBiped.weapon_bone" 0 0.099716 8.360889 -90.000003 0 0 0 0 0 0 0 0
+$DefineBone "ValveBiped.ValveBiped" "" 0 0 0 0 0 89.999975 0 0 0 0 0 0
+
+$BoneMerge "ValveBiped.Bip01_R_Finger0"
+$BoneMerge "ValveBiped.Bip01_R_Finger01"
+$BoneMerge "ValveBiped.Bip01_R_Finger02"
+$BoneMerge "ValveBiped.Bip01_R_Finger31"
+$BoneMerge "ValveBiped.Bip01_R_Finger32"
+$BoneMerge "ValveBiped.Bip01_L_UpperArm"
+$BoneMerge "ValveBiped.Bip01_L_Forearm"
+$BoneMerge "ValveBiped.Bip01_L_Hand"
+$BoneMerge "ValveBiped.Bip01_L_Finger4"
+$BoneMerge "ValveBiped.Bip01_L_Finger41"
+$BoneMerge "ValveBiped.Bip01_L_Finger42"
+$BoneMerge "ValveBiped.Bip01_L_Finger3"
+$BoneMerge "ValveBiped.Bip01_L_Finger31"
+$BoneMerge "ValveBiped.Bip01_L_Finger32"
+$BoneMerge "ValveBiped.Bip01_L_Finger2"
+$BoneMerge "ValveBiped.Bip01_L_Finger21"
+$BoneMerge "ValveBiped.Bip01_L_Finger22"
+$BoneMerge "ValveBiped.Bip01_L_Finger1"
+$BoneMerge "ValveBiped.Bip01_L_Finger11"
+$BoneMerge "ValveBiped.Bip01_L_Finger12"
+$BoneMerge "ValveBiped.Bip01_L_Finger0"
+$BoneMerge "ValveBiped.Bip01_L_Finger01"
+$BoneMerge "ValveBiped.Bip01_L_Finger02"
+$BoneMerge "ValveBiped.Bip01_R_Finger12"
+$BoneMerge "ValveBiped.Bip01_R_Hand"
+$BoneMerge "ValveBiped.Bip01_R_Finger4"
+$BoneMerge "ValveBiped.Bip01_R_Finger41"
+$BoneMerge "ValveBiped.Bip01_R_Finger42"
+$BoneMerge "ValveBiped.Bip01_R_Finger3"
+$BoneMerge "ValveBiped.Bip01_R_Finger2"
+$BoneMerge "ValveBiped.Bip01_R_Finger21"
+$BoneMerge "ValveBiped.Bip01_R_Finger22"
+$BoneMerge "ValveBiped.Bip01_R_Finger1"
+$BoneMerge "ValveBiped.Bip01_R_Finger11"
+$BoneMerge "ValveBiped.Bip01"
+$BoneMerge "ValveBiped.Bip01_Spine"
+$BoneMerge "ValveBiped.Bip01_Spine1"
+$BoneMerge "ValveBiped.Bip01_Spine2"
+$BoneMerge "ValveBiped.Bip01_Spine4"
+$BoneMerge "ValveBiped.Bip01_L_Clavicle"
+$BoneMerge "ValveBiped.Bip01_R_Clavicle"
+$BoneMerge "ValveBiped.Bip01_R_UpperArm"
+$BoneMerge "ValveBiped.Bip01_R_Forearm"
+$BoneMerge "ValveBiped.weapon_bone"'''
+
+    zoeyBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" pos -1.442119 0 35.350025
+\tforceboneposrot "ValveBiped.Bip01_L_Thigh" pos 3.455587 0 0
+\tforceboneposrot "ValveBiped.Bip01_L_Calf" pos 16.572346 0 0
+\tforceboneposrot "ValveBiped.Bip01_L_Foot" pos 16.265829 0 0
+\tforceboneposrot "ValveBiped.Bip01_L_Toe0" pos 5.046457 0 0
+\tforceboneposrot "ValveBiped.Bip01_R_Thigh" pos -3.455587 0 0
+\tforceboneposrot "ValveBiped.Bip01_R_Calf" pos 16.572346 0 0
+\tforceboneposrot "ValveBiped.Bip01_R_Foot" pos 16.265831 0 0
+\tforceboneposrot "ValveBiped.Bip01_R_Toe0" pos 5.046457 0 0
+\tforceboneposrot "ValveBiped.Bip01_Spine" pos 0 3.703728 0.293189
+\tforceboneposrot "ValveBiped.Bip01_Spine1" pos 3.307846 0 0
+\tforceboneposrot "ValveBiped.Bip01_Spine2" pos 3.297962 0 0
+\tforceboneposrot "ValveBiped.Bip01_Spine4" pos 6.040985 0 0
+\tforceboneposrot "ValveBiped.Bip01_Neck1" pos 5.065758 0 0
+\tforceboneposrot "ValveBiped.Bip01_Head1" pos 3.993755 0 0
+\tforceboneposrot "ValveBiped.Bip01_L_Clavicle" pos 3.815876 1.385489 1.5
+\tforceboneposrot "ValveBiped.Bip01_L_UpperArm" pos 4.327093 0.000004 0
+\tforceboneposrot "ValveBiped.Bip01_L_Forearm" pos 11.105114 0 0
+\tforceboneposrot "ValveBiped.Bip01_L_Hand" pos 9.862099 -0.000011 -0.000031
+\tforceboneposrot "ValveBiped.Bip01_L_Finger4" pos 2.641094 0.214619 -1.073586
+\tforceboneposrot "ValveBiped.Bip01_L_Finger41" pos 1.361605 -0.000002 0
+\tforceboneposrot "ValveBiped.Bip01_L_Finger42" pos 0.779602 0.000002 0
+\tforceboneposrot "ValveBiped.Bip01_L_Finger3" pos 2.908712 0.221762 -0.431868
+\tforceboneposrot "ValveBiped.Bip01_L_Finger31" pos 1.597527 0.000001 0
+\tforceboneposrot "ValveBiped.Bip01_L_Finger32" pos 0.91268 0.000001 0
+\tforceboneposrot "ValveBiped.Bip01_L_Finger2" pos 3.26545 0.050007 0.415744
+\tforceboneposrot "ValveBiped.Bip01_L_Finger21" pos 1.86047 0 0
+\tforceboneposrot "ValveBiped.Bip01_L_Finger22" pos 1.061481 -0.000001 0
+\tforceboneposrot "ValveBiped.Bip01_L_Finger1" pos 3.340382 -0.242393 1.285012
+\tforceboneposrot "ValveBiped.Bip01_L_Finger11" pos 1.550753 0.000001 0
+\tforceboneposrot "ValveBiped.Bip01_L_Finger12" pos 0.904888 0.000001 0
+\tforceboneposrot "ValveBiped.Bip01_L_Finger0" pos 1.219385 -1.06386 0.837143
+\tforceboneposrot "ValveBiped.Bip01_L_Finger01" pos 1.496971 -0.000002 -0.000001
+\tforceboneposrot "ValveBiped.Bip01_L_Finger02" pos 1.100086 0 0
+\tforceboneposrot "ValveBiped.Bip01_R_Clavicle" pos 3.815876 1.385489 -1.5
+\tforceboneposrot "ValveBiped.Bip01_R_UpperArm" pos 4.327089 -0.000004 0
+\tforceboneposrot "ValveBiped.Bip01_R_Forearm" pos 11.105106 0 0.000004
+\tforceboneposrot "ValveBiped.Bip01_R_Hand" pos 9.86208 -0.000007 0.000017
+\tforceboneposrot "ValveBiped.Bip01_R_Finger4" pos 2.641111 0.211586 1.074188
+\tforceboneposrot "ValveBiped.Bip01_R_Finger41" pos 1.361601 0 0
+\tforceboneposrot "ValveBiped.Bip01_R_Finger42" pos 0.779604 0.000001 0
+\tforceboneposrot "ValveBiped.Bip01_R_Finger3" pos 2.90873 0.220541 0.432493
+\tforceboneposrot "ValveBiped.Bip01_R_Finger31" pos 1.597527 0 0
+\tforceboneposrot "ValveBiped.Bip01_R_Finger32" pos 0.912678 0 0
+\tforceboneposrot "ValveBiped.Bip01_R_Finger2" pos 3.265471 0.051184 -0.4156
+\tforceboneposrot "ValveBiped.Bip01_R_Finger21" pos 1.86047 0 0
+\tforceboneposrot "ValveBiped.Bip01_R_Finger22" pos 1.061485 0 0
+\tforceboneposrot "ValveBiped.Bip01_R_Finger1" pos 3.340403 -0.238762 -1.285691
+\tforceboneposrot "ValveBiped.Bip01_R_Finger11" pos 1.550755 0 0
+\tforceboneposrot "ValveBiped.Bip01_R_Finger12" pos 0.904886 0.000001 0
+\tforceboneposrot "ValveBiped.Bip01_R_Finger0" pos 1.21941 -1.061498 -0.840143
+\tforceboneposrot "ValveBiped.Bip01_R_Finger01" pos 1.496971 0.000002 0
+\tforceboneposrot "ValveBiped.Bip01_R_Finger02" pos 1.100088 0 0
+\tforceboneposrot "ValveBiped.weapon_bone" pos 2.2 0.636175 3.77378
+\tforceboneposrot "ValveBiped.L_weapon_bone" pos 2.856899 -1.536201 -0.9738
+\tforceboneposrot "ValveBiped.weapon_bolt_l" pos 0 -0.000002 0'''
+
+    # nekoMDLProportionTrickSets = [nickBones, rochelleBones, coachBones, ellisBones, billBones, zoeyBones, louisBones, francisBones]
+    nekoMDLProportionTrickSets = [zoeyBones, zoeyBones, zoeyBones, zoeyBones, zoeyBones, zoeyBones, zoeyBones, zoeyBones] # Placeholder, ёпта. Норм будет уже в понедельник/вторник, скорее всего. Да и мне самому бы это уже надо, я Альву поскорее хочу портировать из GF2 в L4D2 :3
+    proportionTrick = nekoMDLProportionTrickSets[donorIdx]
+
+    nekoMDLWorldTemplate = f'''// Generated by L4D2 Addon.Helper (NekoMDL Template)
+
+$modelname "!/survivor_{charName}.mdl" // Comment this and uncomment modelname below when you'll finish testing the model in HLMV
+//$modelname "survivors/survivor_{donorCodeName}.mdl"
+
+$scale 1.00\t// This is for changing the size of your model in-game. Works only for NekoMDL as tested by me.
+$Root "ValveBiped.Bip01_Pelvis"
+
+$NekoModel "{charName}" {{
+\t
+\tstudio "{charName}_reference.dmx" // Change it in case you named .dmx different
+\t
+\teyeball righteye "ValveBiped.Bip01_Head1" -1.36981 -3.08 61.067 "eye_r" 1 4 "iris_unused" 1
+\teyeball lefteye "ValveBiped.Bip01_Head1" 1.36981 -3.08 61.067 "eye_l" 1 -4 "iris_unused" 1
+\t
+\tmouth 0 "mouth" "ValveBiped.Bip01_Head1" 0 1 0
+\t
+\t$include "QCIs/bodyrules.qci" // Check if this file and folder does exist.
+\t
+\tflexpair browsad
+\tflexpair browup
+\tflexpair browangry
+\tflexpair mouthA
+\tflexpair mouthE
+\tflexpair mouthO
+\tflexpair mouthsmile
+\tflexpair mouthsad
+\tflex mouthsurprised
+\tflex mouthbite
+\tflexpair eyeblink
+\t
+\t$include "QCIs/facerules.qci" // Check if this file and folder does exist.
+}}
+$ProceduralBones "survivor_{charName.lower()}.vrd" // Change in case you named .vrd differently, or if you have one at all 
+$scale 1.0
+$Animation a_reference "{charName}_reference.dmx" {{ // Again, change it in case you named .dmx different
+{proportionTrick}
+}}
+
+{commonBonesAndStuff}
+
+$CDMaterials ""
+$CDMaterials "survivors/{charName}/"
+
+$PoseParameter "body_pitch" -90 90 loop 360
+$PoseParameter "body_yaw" -90 90 loop 360
+$PoseParameter "head_pitch" -90 90 loop 360
+$PoseParameter "head_yaw" -90 90 loop 360
+
+$IKChain "rhand" "ValveBiped.Bip01_R_Hand" knee 0.707 0.707 0
+$IKChain "lhand" "ValveBiped.Bip01_L_Hand" knee 0.707 0.707 0
+$IKChain "rfoot" "ValveBiped.Bip01_R_Foot" knee 0.707 -0.707 0
+$IKChain "lfoot" "ValveBiped.Bip01_L_Foot" knee 0.707 -0.707 0
+$IKChain "ikclip" "ValveBiped.weapon_bone_Clip" knee 0.707 -0.707 0
+
+$IKAutoPlayLock "rfoot" 1 0.1
+$IKAutoPlayLock "lfoot" 1 0.1
+
+$include "QCIs/{donorName} Mod.qci" // In my example it is "...Declaresequences/Zoey's anims/Zoey Mod.qci", but I've simplified it for you
+
+$Sequence proportions "{charName}_reference.dmx" subtract "a_reference" 0 autoplay delta // CHANGE THE NAME OF .dmx IF YOU NAMED IT DIFFERENTLY
+
+$SurfaceProp "flesh"
+
+$Contents "solid"
+
+$IllumPosition 0 -0.861 33.401
+
+$EyePosition 0 0 60
+
+$MaxEyeDeflection 30
+
+$ForcePhonemeCrossFade
+
+$AmbientBoost
+
+$MostlyOpaque
+
+// Add your $jigglebone blocks below'''
+    studioMDLWorldTemplate =f'''// Generated by L4D2 Addon.Helper (Standard StudioMDL Template)
+
+$modelname "!/survivor_{charName}.mdl" // Comment this and uncomment modelname below when you'll finish testing the model in HLMV
+//$modelname "survivors/survivor_{donorCodeName}.mdl"
+
+$Model "{charName}" "{charName}_reference.dmx" {{ // Change it in case you named .dmx different
+	
+	eyeball righteye "ValveBiped.Bip01_Head1" -1.36981 -3.08 61.067 "eye_r" 1 4 "iris_unused" 1
+	eyeball lefteye "ValveBiped.Bip01_Head1" 1.36981 -3.08 61.067 "eye_l" 1 -4 "iris_unused" 1
+
+	mouth 0 "mouth" "ValveBiped.Bip01_Head1" 0 1 0
+	
+	flexpair browsad
+	flexpair browup
+	flexpair browangry
+	flexpair mouthA
+	flexpair mouthE
+	flexpair mouthO
+	flexpair mouthsmile
+	flexpair mouthsad
+	flex mouthsurprised
+	flex mouthbite
+	flexpair eyeblink
+	
+	noautodmxrules	
+	$include "QCIs/facerules.qci" // Check if this file and folder does exist.
+	$include "QCIs/bodyrules.qci" // Check if this file and folder does exist.
+}}
+
+$SurfaceProp "flesh"
+
+$Contents "solid"
+
+$IllumPosition 0 -0.861 33.401
+
+$EyePosition 0 0 60
+
+$MaxEyeDeflection 30
+
+$ForcePhonemeCrossFade
+
+$AmbientBoost
+
+$MostlyOpaque
+
+$CDMaterials ""
+$CDMaterials "survivors/{charName}/"
+
+{commonBonesAndStuff}
+
+$ProceduralBones "survivor_{charName.lower()}.vrd" // Change in case you named .vrd differently, or if you have one at all 
+
+// Add your $jigglebone blocks below
+
+$PoseParameter "body_pitch" -90 90 loop 360
+$PoseParameter "body_yaw" -90 90 loop 360
+$PoseParameter "head_pitch" -90 90 loop 360
+$PoseParameter "head_yaw" -90 90 loop 360
+
+$IKChain "rhand" "ValveBiped.Bip01_R_Hand" knee 0.707 0.707 0
+$IKChain "lhand" "ValveBiped.Bip01_L_Hand" knee 0.707 0.707 0
+$IKChain "rfoot" "ValveBiped.Bip01_R_Foot" knee 0.707 -0.707 0
+$IKChain "lfoot" "ValveBiped.Bip01_L_Foot" knee 0.707 -0.707 0
+$IKChain "ikclip" "ValveBiped.weapon_bone_Clip" knee 0.707 -0.707 0
+
+$IKAutoPlayLock "rfoot" 1 0.1
+$IKAutoPlayLock "lfoot" 1 0.1
+
+$include "QCIs/{donorName} Mod.qci" // In my example it is "...Declaresequences/Zoey's anims/Zoey Mod.qci", but I've simplified it for you
+
+$sequence "proportions" {{ // In case of StudioMDL, you prepare proportion trick animation in Blender manually.
+\t"anims/proportion_trick.dmx"
+\tfps 30 loop
+\tsubtract "proportions" 1
+\tsnap
+\tautoplay
+\thidden
+\trealtime
+\tdelta
+}}'''
+    nekoMDLViewTemplate = f'''// Generated by L4D2 Addon.Helper (NekoMDL Template)
+    $ModelName "!/v_arms_{charName}.mdl"
+    //$ModelName "weapons/arms/v_arms_{donorCodeName}.mdl"
+
+$BodyGroup "arms"
+{{
+	studio "v_arms_{charName}.dmx" // Change it in case you named .dmx different
+}}
+
+$SurfaceProp "default"
+
+$Contents "solid"
+
+$IllumPosition -0.075 1.027 30.768
+
+$CDMaterials ""
+$CDMaterials "survivors/{charName}/"
+
+{viewmodelBonesAndStuff}
+
+// Add your $jigglebone blocks below
+
+$Sequence "idle" {{
+	"v_arms_{charName}.dmx" // Change it in case you named .dmx different
+	fadein 0.2
+	fadeout 0.2
+	fps 30
+}}'''
+    studioMDLViewTemplate = f'''// Generated by L4D2 Addon.Helper (Standard StudioMDL Template)
+    $ModelName "!/v_arms_{charName}.mdl"
+    //$ModelName "weapons/arms/v_arms_{donorCodeName}.mdl"
+
+$BodyGroup "arms"
+{{
+	studio "v_arms_{charName}.dmx" // Change it in case you named .dmx different
+}}
+
+$SurfaceProp "default"
+
+$Contents "solid"
+
+$IllumPosition -0.075 1.027 30.768
+
+$CDMaterials ""
+$CDMaterials "survivors/{charName}/"
+
+{viewmodelBonesAndStuff}
+
+// Add your $jigglebone blocks below
+
+$Sequence "idle" {{
+	"v_arms_{charName}.dmx" // Change it in case you named .dmx different
+	fadein 0.2
+	fadeout 0.2
+	fps 30
+}}'''
+
+    templates = {
+        ("std", False): studioMDLWorldTemplate,
+        ("nekomdl", False): nekoMDLWorldTemplate,
+        ("std", True): studioMDLViewTemplate,
+        ("nekomdl", True): nekoMDLViewTemplate,
+    }
+
+    selectedTemplate = templates[(QCType, isViewmodel)]
+    subDir = "Viewmodel" if isViewmodel else "Worldmodel"
+    fileName = f"v_arms_{charName.lower()}_{donorCodeName}.qc" if isViewmodel else f"survivor_{charName.lower()}_{donorCodeName}.qc"
+
+    outputPath = targetFolder / subDir / fileName
+    outputPath.parent.mkdir(parents=True, exist_ok=True)
+    outputPath.write_text(selectedTemplate, encoding="utf-8")
+    QCIsPath = targetFolder / subDir / "QCIs"
+    if not isViewmodel:
+        QCIsPath.mkdir(parents=True, exist_ok=True)
+    else:
+        pass
+    
+
+    print(f"\n[SUCCESS] Template QC saved to: {outputPath}")
+    pauseAndClear("mod menu")
+
 # Мини-скрипт. :3
 
 def changeNames():
@@ -647,7 +1321,8 @@ def modMenu():
         2 - Modify .qc for "Everyone" type of mods
         3 - Compile all models in the folder
         4 - Generate .VMT example for a mod
-        5 - Mod Select
+        5 - Generate .QC template for a mod
+        6 - Mod Select
         0 - Back to Main Menu
         """)
 
@@ -655,16 +1330,17 @@ def modMenu():
         menuChoice = input().strip()
         clearConsole()
 
-        if menuChoice == "1":
-            compileVPK()
-        elif menuChoice == "2":
-            autoEditQC()
-        elif menuChoice == "3":
-            compileModels()
-        elif menuChoice == "4":
-            autoGenVMT()
-        elif menuChoice == "5":
-            modSelector()
+        actions = {
+            "1": compileVPK,
+            "2": autoEditQC,
+            "3": compileModels,
+            "4": autoGenVMT,
+            "5": autoGenQC,
+            "6": modSelector
+        }
+
+        if menuChoice in actions:
+            actions[menuChoice]()
         elif menuChoice == "0":
             print("Returning...")
             time.sleep(1)

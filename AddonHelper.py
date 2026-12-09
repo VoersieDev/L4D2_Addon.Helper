@@ -467,8 +467,12 @@ def autoEditQC():
     try:
         qcChoice = int(input("\nSelect a source master-.qc: ")) - 1
         if not (0 <= qcChoice < len(qcFiles)):
+	        print("[ERROR] Invalid source master-.qc selection.")
+	        pauseAndClear("mod menu")
             return
     except ValueError:
+        print("[ERROR] Invalid source master-.qc selection.")
+        pauseAndClear("mod menu")
         return
 
     sourceQcPath = qcFiles[qcChoice]

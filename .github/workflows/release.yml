@@ -1,8 +1,6 @@
 name: Build and Release Windows EXE
 
 on:
-  release:
-    types: [published, prereleased]
   workflow_dispatch:
 
 permissions:

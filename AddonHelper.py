@@ -1,4 +1,4 @@
-# Version: 1.2.0-beta
+# Version: 1.2.0
 import os
 import shutil
 import subprocess
@@ -14,7 +14,7 @@ L4D2 Addon.Helper
 © VoersieDEV
 """
 
-VERSION = "1.2.0-beta"
+VERSION = "1.2.0"
 username = os.getenv("USERNAME", "User")  # DO NOT TOUCH THIS
 
 SURVIVORS_DATA = {

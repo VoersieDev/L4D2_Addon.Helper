@@ -1,4 +1,4 @@
-# Version: 1.2.0-beta
+# Version: 1.2.0
 import os
 import shutil
 import subprocess
@@ -14,7 +14,7 @@ L4D2 Addon.Helper
 © VoersieDEV
 """
 
-VERSION = "1.2.0-beta"
+VERSION = "1.2.0"
 username = os.getenv("USERNAME", "User")  # DO NOT TOUCH THIS
 
 SURVIVORS_DATA = {
@@ -395,6 +395,8 @@ def compileModels():
         pauseAndClear("mod menu")
         return
 
+    startTime = time.time()
+
     for qcFile in qcFiles:
         try:
             subprocess.run([STUDIOMDL_PATH, "-game", gameDir, "-nop4", str(qcFile)], check=True)
@@ -422,16 +424,20 @@ def compileModels():
         return
 
     for compiledFile in modelsDir.rglob("*"):
-        if compiledFile.is_file() and compiledFile.suffix.lower() in validEXTs:
-            match = next(((code, survivor) for code, survivor in activeMapping.items() if code in compiledFile.name.lower()),
-                         None)
-            if match:
-                codeName, survivor = match
-                subFolder = Path("weapons/arms") if codeName.startswith("v_arms_") else Path("survivors")
-                targetDir = MODS_PATH / folderName / f"{charClean}{survivor}" / "models" / subFolder
-                targetDir.mkdir(parents=True, exist_ok=True)
-                shutil.move(compiledFile, targetDir / compiledFile.name)
-                print(f"[MOVED] {compiledFile.name} -> {charClean}{survivor}/models/{subFolder}")
+        if (
+                compiledFile.is_file()
+                and compiledFile.suffix.lower() in validEXTs
+                and compiledFile.stat().st_mtime >= startTime - 1  # запас 1 сек на погрешность ФС
+        ):
+			match = next(((code, survivor) for code, survivor in activeMapping.items() if code in compiledFile.name.lower()),
+						 None)
+			if match:
+				codeName, survivor = match
+				subFolder = Path("weapons/arms") if codeName.startswith("v_arms_") else Path("survivors")
+				targetDir = MODS_PATH / folderName / f"{charClean}{survivor}" / "models" / subFolder
+				targetDir.mkdir(parents=True, exist_ok=True)
+				shutil.move(compiledFile, targetDir / compiledFile.name)
+				print(f"[MOVED] {compiledFile.name} -> {charClean}{survivor}/models/{subFolder}")
 
     pauseAndClear("mod menu")
 
@@ -460,8 +466,12 @@ def autoEditQC():
     try:
         qcChoice = int(input("\nSelect a source master-.qc: ")) - 1
         if not (0 <= qcChoice < len(qcFiles)):
+	        print("[ERROR] Invalid source master-.qc selection.")
+	        pauseAndClear("mod menu")
             return
     except ValueError:
+        print("[ERROR] Invalid source master-.qc selection.")
+        pauseAndClear("mod menu")
         return
 
     sourceQcPath = qcFiles[qcChoice]
@@ -484,6 +494,7 @@ def autoEditQC():
         donorCodeName = activeMapping[donorName]
     except (ValueError, IndexError):
         print("[ERROR] Invalid donor selection.")
+        pauseAndClear("mod menu")
         return
 
     qcLines = sourceQcPath.read_text(encoding="utf-8", errors="ignore").splitlines(keepends=True)
@@ -560,6 +571,7 @@ def autoGenVMT():
         return
     else:
         print("\nInvalid choice. Try again.")
+        pauseAndClear("mod menu")
         return
 
     print('''
@@ -577,6 +589,7 @@ def autoGenVMT():
         return
     if subtypeChoice not in subtypes:
         print("\nInvalid choice. Try again.")
+        pauseAndClear("mod menu")
         return
 
     materialSubtype = subtypes[subtypeChoice]
@@ -671,8 +684,8 @@ def autoGenQC():
         clearConsole()
         return
     else:
-        clearConsole()
         print("\nInvalid choice. Try again.")
+        pauseAndClear("mod menu")
         return
 
     print('''
@@ -692,8 +705,8 @@ def autoGenQC():
         clearConsole()
         return
     else:
-        clearConsole()
         print("\nInvalid choice. Try again.")
+        pauseAndClear("mod menu")
         return
 
     modeKey = "view" if isViewmodel else "world"
@@ -705,12 +718,13 @@ def autoGenQC():
         print(f"{idx} - {s}")
 
     try:
-        donorIdx = int(input("Select a survivor-donor (For now only Zoey available): ")) - 1
+        donorIdx = int(input("Select a survivor-donor: ")) - 1
         if donorIdx < 0: raise IndexError
         donorName = survivorList[donorIdx]
         donorCodeName = activeMapping[donorName]
     except (ValueError, IndexError):
         print("[ERROR] Invalid donor selection.")
+        pauseAndClear("mod menu")
         return
 
     targetFolder = MODS_PATH / modRoot / "Decompiled"
@@ -1057,7 +1071,6 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.L_weapon_bone" 3.348999 -1.370998 0.725000
 \tforceboneposrot "ValveBiped.weapon_bone" 2.856895 -1.536198 -0.973800
 \tforceboneposrot "ValveBiped.weapon_bolt_l" 0.000000 0.000000 0.000001'''
-
     rochelleBones= '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.458894 34.026112
 \tforceboneposrot "ValveBiped.Bip01_Spine" 0.000000 3.591042 -0.015921
 \tforceboneposrot "ValveBiped.Bip01_Spine1" 3.548302 0.000000 0.000000
@@ -1114,7 +1127,6 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.L_weapon_bone" 3.348999 -1.370998 0.725000
 \tforceboneposrot "ValveBiped.weapon_bone" 2.856897 -1.536200 -0.973800
 \tforceboneposrot "ValveBiped.weapon_bolt_l" 0.000000 -0.000002 0.000000'''
-
     coachBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.542612 40.233574
 \tforceboneposrot "ValveBiped.Bip01_Spine" 0.000000 4.246162 -0.018825
 \tforceboneposrot "ValveBiped.Bip01_Spine1" 4.195629 0.000000 0.000000
@@ -1171,7 +1183,6 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.L_weapon_bone" 3.348999 -1.371000 0.725000
 \tforceboneposrot "ValveBiped.weapon_bone" 2.856895 -1.536201 -0.973800
 \tforceboneposrot "ValveBiped.weapon_bolt_l" -0.000002 0.000000 0.000001'''
-
     ellisBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.493518 36.593395
 \tforceboneposrot "ValveBiped.Bip01_Spine" 0.000000 3.861988 -0.017122
 \tforceboneposrot "ValveBiped.Bip01_Spine1" 3.816021 0.000000 0.000000
@@ -1229,7 +1240,6 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.weapon_bone" 2.856895 -1.536201 -0.973799
 \tforceboneposrot "ValveBiped.forward" 2.000000 -3.000000 0.000000
 \tforceboneposrot "ValveBiped.weapon_bolt_l" -0.000002 0.000000 0.000000'''
-
     billBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.516773 38.317692
 \tforceboneposrot "ValveBiped.Bip01_L_Thigh" 3.625659 0.000000 0.000000
 \tforceboneposrot "ValveBiped.Bip01_L_Calf" 18.345819 0.000000 0.000000
@@ -1286,7 +1296,6 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.L_weapon_bone" 2.856897 -1.536201 -0.973800
 \tforceboneposrot "ValveBiped.weapon_bone" 2.856895 -1.536198 -0.973800
 \tforceboneposrot "ValveBiped.weapon_bolt_l" 0.000000 0.000000 0.000001'''
-
     zoeyBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" pos -1.442119 0 35.350025
 \tforceboneposrot "ValveBiped.Bip01_L_Thigh" pos 3.455587 0 0
 \tforceboneposrot "ValveBiped.Bip01_L_Calf" pos 16.572346 0 0
@@ -1343,7 +1352,6 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.weapon_bone" pos 2.2 0.636175 3.77378
 \tforceboneposrot "ValveBiped.L_weapon_bone" pos 2.856899 -1.536201 -0.9738
 \tforceboneposrot "ValveBiped.weapon_bolt_l" pos 0 -0.000002 0'''
-
     louisBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.542624 40.233574
 \tforceboneposrot "ValveBiped.Bip01_L_Thigh" 3.806942 0.000000 0.000000
 \tforceboneposrot "ValveBiped.Bip01_L_Calf" 19.263102 0.000000 0.000000
@@ -1400,7 +1408,6 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.L_weapon_bone" 3.349003 -1.371000 0.725001
 \tforceboneposrot "ValveBiped.weapon_bone" 2.856899 -1.536200 -0.973800
 \tforceboneposrot "ValveBiped.weapon_bolt_l" 0.000000 0.000000 0.000001'''
-
     francisBones = '''\tforceboneposrot "ValveBiped.Bip01_Pelvis" 0.000000 0.542612 40.233574
 \tforceboneposrot "ValveBiped.Bip01_L_Thigh" 3.806942 0.000000 0.000000
 \tforceboneposrot "ValveBiped.Bip01_L_Calf" 19.263105 0.000000 0.000000
@@ -1621,36 +1628,7 @@ $sequence "proportions" {{ // In case of StudioMDL, you prepare proportion trick
 \trealtime
 \tdelta
 }}'''
-    nekoMDLViewTemplate = f'''// Generated by L4D2 Addon.Helper (NekoMDL Template)
-	
-$ModelName "!/v_arms_{charName}.mdl"
-//$ModelName "weapons/arms/v_arms_{donorCodeName}.mdl"
-
-$BodyGroup "arms"
-{{
-\tstudio "v_arms_{charName}.dmx" // Change it in case you named .dmx different
-}}
-
-$SurfaceProp "default"
-
-$Contents "solid"
-
-$IllumPosition -0.075 1.027 30.768
-
-$CDMaterials ""
-$CDMaterials "survivors/{charName}/"
-
-{viewmodelBonesAndStuff}
-
-// Add your $jigglebone blocks below
-
-$Sequence "idle" {{
-\t"v_arms_{charName}.dmx" // Change it in case you named .dmx different
-\tfadein 0.2
-\tfadeout 0.2
-\tfps 30
-}}'''
-    studioMDLViewTemplate = f'''// Generated by L4D2 Addon.Helper (Standard StudioMDL Template)
+    ViewTemplate = f'''// Generated by L4D2 Addon.Helper (Shared Viewmodel Template)
 
 $ModelName "!/v_arms_{charName}.mdl"
 //$ModelName "weapons/arms/v_arms_{donorCodeName}.mdl"
@@ -1683,8 +1661,8 @@ $Sequence "idle" {{
     templates = {
         ("std", False): studioMDLWorldTemplate,
         ("nekomdl", False): nekoMDLWorldTemplate,
-        ("std", True): studioMDLViewTemplate,
-        ("nekomdl", True): nekoMDLViewTemplate,
+        ("std", True): ViewTemplate,
+        ("nekomdl", True): ViewTemplate,
     }
 
     selectedTemplate = templates[(QCType, isViewmodel)]
@@ -1758,7 +1736,11 @@ def modSelector():
         print("[ERROR] Source mods files folder can't be found.")
         return
 
-    subDirs = sorted(d.name for d in MODS_PATH.iterdir() if d.is_dir() and "_" in d.name)
+    validTargets = {s.lower() for s in SURVIVORS_DATA} | {"everyone"}
+    subDirs = sorted(
+        d.name for d in MODS_PATH.iterdir()
+        if d.is_dir() and "_" in d.name and d.name.split("_", 1)[1].replace(" ", "").lower() in validTargets
+    )
 
     if not subDirs:
         print("\n[INFO] There's no mod in the folder yet.")
@@ -1792,6 +1774,22 @@ def modSelector():
     folderName = subDirs[choice]
     charName, replaceName, _ = getProjectInfo(folderName)
     charNameDisplay = charName
+
+    addonInfoFiles = list((MODS_PATH / folderName).rglob("addoninfo.txt"))
+    if addonInfoFiles:
+        text = addonInfoFiles[0].read_text(encoding="utf-8", errors="ignore")
+        for line in text.splitlines():
+            if "addontitle" in line.lower():
+                parts = line.split('"')
+                if len(parts) >= 4:
+                    fullTitle = parts[3].strip()
+                    # Отрезаем " as Nick" или " Shared Materials"
+                    for suffix in [" Shared Materials"] + [f" as {s}" for s in SURVIVORS_DATA]:
+                        if fullTitle.endswith(suffix):
+                            charNameDisplay = fullTitle[:-len(suffix)].strip()
+                            break
+                break
+
     pauseAndClear("mod menu")
 
 if __name__ == "__main__":

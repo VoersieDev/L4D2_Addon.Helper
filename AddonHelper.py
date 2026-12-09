@@ -429,16 +429,15 @@ def compileModels():
                 and compiledFile.suffix.lower() in validEXTs
                 and compiledFile.stat().st_mtime >= startTime - 1  # запас 1 сек на погрешность ФС
         ):
-            if compiledFile.is_file() and compiledFile.suffix.lower() in validEXTs:
-                match = next(((code, survivor) for code, survivor in activeMapping.items() if code in compiledFile.name.lower()),
-                             None)
-                if match:
-                    codeName, survivor = match
-                    subFolder = Path("weapons/arms") if codeName.startswith("v_arms_") else Path("survivors")
-                    targetDir = MODS_PATH / folderName / f"{charClean}{survivor}" / "models" / subFolder
-                    targetDir.mkdir(parents=True, exist_ok=True)
-                    shutil.move(compiledFile, targetDir / compiledFile.name)
-                    print(f"[MOVED] {compiledFile.name} -> {charClean}{survivor}/models/{subFolder}")
+			match = next(((code, survivor) for code, survivor in activeMapping.items() if code in compiledFile.name.lower()),
+						 None)
+			if match:
+				codeName, survivor = match
+				subFolder = Path("weapons/arms") if codeName.startswith("v_arms_") else Path("survivors")
+				targetDir = MODS_PATH / folderName / f"{charClean}{survivor}" / "models" / subFolder
+				targetDir.mkdir(parents=True, exist_ok=True)
+				shutil.move(compiledFile, targetDir / compiledFile.name)
+				print(f"[MOVED] {compiledFile.name} -> {charClean}{survivor}/models/{subFolder}")
 
     pauseAndClear("mod menu")
 

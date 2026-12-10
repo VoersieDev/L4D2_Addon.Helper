@@ -108,3 +108,5 @@ A step-by-step process for creating a pack for all 8 survivors using this utilit
 5. **Compiling models:** Choose **`3` (Compile all models in the folder)** to build models and have the script auto-sort them into project sub-folders.
 6. **Textures and HUD:** Add compiled `.vtf` textures and HUD icons (or utilize the **VMT Generator**), placing shared character textures into the `{CharName}Materials` folder for `Everyone` packs.
 7. **Packaging into VPK:** Select **`1` (Compile to VPK)** to pack all survivor mods and the shared `{CharName}Materials` add-on directly into your game's `addons` directory.
+
+*Uses datamodel.py from Blender Source Tools (GPL-3.0)*

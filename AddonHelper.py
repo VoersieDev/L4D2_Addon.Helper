@@ -1,10 +1,11 @@
-# Version: 1.2.0
+# Version: 1.3.0
 import os
 import shutil
 import subprocess
 import time
 import json
 from pathlib import Path
+import datamodel
 import sys
 import urllib.request
 
@@ -14,23 +15,29 @@ L4D2 Addon.Helper
 © VoersieDEV
 """
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 username = os.getenv("USERNAME", "User")  # DO NOT TOUCH THIS
 
 SURVIVORS_DATA = {
-    "Nick": {"world": "gambler", "view": "gambler_new"},
-    "Rochelle": {"world": "producer", "view": "producer_new"},
-    "Coach": {"world": "coach", "view": "coach_new"},
-    "Ellis": {"world": "mechanic", "view": "mechanic_new"},
-    "Bill": {"world": "namvet", "view": "bill"},
-    "Zoey": {"world": "teenangst", "view": "zoey"},
-    "Louis": {"world": "manager", "view": "louis"},
-    "Francis": {"world": "biker", "view": "francis"}
+    "Nick": {"world": "gambler", "view": "gambler_new", "lobby": "s_panel_lobby_gambler.vtf"},
+    "Rochelle": {"world": "producer", "view": "producer_new", "lobby": "s_panel_lobby_producer.vtf"},
+    "Coach": {"world": "coach", "view": "coach_new", "lobby": "s_panel_lobby_coach.vtf"},
+    "Ellis": {"world": "mechanic", "view": "mechanic_new", "lobby": "s_panel_lobby_mechanic.vtf"},
+    "Bill": {"world": "namvet", "view": "bill", "lobby": "select_bill.vtf"},
+    "Zoey": {"world": "teenangst", "view": "zoey", "lobby": "select_zoey.vtf"},
+    "Louis": {"world": "manager", "view": "louis", "lobby": "select_louis.vtf"},
+    "Francis": {"world": "biker", "view": "francis", "lobby": "select_francis.vtf"},
+}
+HUD_SPECS = {
+    "Incap": {"size": (256, 128)},
+    "Lobby": {"size": (128, 128)},
+    "Panel": {"size": (128, 128)},
 }
 VPK_PATH = Path()
 L4D2ADDONS_PATH = Path()
 L4D2_PATH = Path()
 MODS_PATH = Path()
+VTFCMD_PATH = None
 AUTHOR = ""
 COMPILER = ""
 STUDIOMDL_PATH = Path()
@@ -40,6 +47,7 @@ charName = None  # DO NOT TOUCH THIS
 charNameDisplay = None  # THIS EITHER
 replaceName = None  # NOT EVEN THIS
 folderName = None  # AND THIS ALSO IS FORBIDDEN TO BE TOUCHED
+materialSubpath = None # You'll guess. c:
 
 # Helper functions under the hood
 
@@ -47,9 +55,10 @@ def parseVersion(v):
     base, *pre = v.lstrip("v").split("-", 1)
     nums = tuple(map(int, base.split(".")))
     return nums, (0 if pre else 1)
-
+# noinspection PyTypeChecker
 def checkUpdates():
     url = f"https://api.github.com/repos/VoersieDEV/L4D2_Addon.Helper/releases/latest"
+    # noinspection PyBroadException
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "L4D2-Addon-Helper"})
         with urllib.request.urlopen(req, timeout=3) as response:
@@ -66,7 +75,7 @@ def checkUpdates():
                     print(f"[UPDATE] You have beta version. Better install stable: v{latestVersion} (Current: v{VERSION})")
                     print(f"[UPDATE] Download: {data.get('html_url')}\n")
                 else:
-                    print(f"[UPDATE] You are up-to-date! (Current version: v{VERSION})")
+                    print(f"[UPDATE] You are up-to-date! (Current version: v{VERSION})\n")
     except Exception:
         pass
 
@@ -91,7 +100,7 @@ def getProjectInfo(targetFolderName=None):
 # Config loading
 
 def loadConfig(configFile="config.json"):
-    global MODS_PATH, VPK_PATH, L4D2ADDONS_PATH, AUTHOR, COMPILER, STUDIOMDL_PATH, L4D2_PATH
+    global MODS_PATH, VPK_PATH, L4D2ADDONS_PATH, AUTHOR, COMPILER, STUDIOMDL_PATH, L4D2_PATH, VTFCMD_PATH
     # Could probably do without globals, but whatever. Will keep it as long as it works)
 
     fullPath = Path(configFile) if Path(
@@ -102,7 +111,8 @@ def loadConfig(configFile="config.json"):
         "modsPath": f"C:/Users/{username}/Documents/L4D2_Mods",
         "L4D2Path": "C:/Program Files (x86)/Steam/steamapps/common/Left 4 Dead 2",
         "Author": "default",
-        "YourStudioMDL": "studiomdl.exe"
+        "YourStudioMDL": "studiomdl.exe",
+        "VTFCMDPath": ""
     }
     # I DIDN'T MAKE YOURSTUDIOMDL FOR NOTHING!!!! I PERSONALLY USE nekomdl.exe, THAT'S WHY I ADDED THIS UNIQUE SOLUTION
     try:
@@ -113,6 +123,8 @@ def loadConfig(configFile="config.json"):
 
         MODS_PATH = Path(configData["modsPath"])
         L4D2_PATH = Path(configData["L4D2Path"])
+        rawVtfCmd = configData.get("VTFCMDPath", "").strip()
+        VTFCMD_PATH = Path(rawVtfCmd) if rawVtfCmd else None
         VPK_PATH = L4D2_PATH / "bin" / "vpk.exe"
         L4D2ADDONS_PATH = L4D2_PATH / "left4dead2" / "addons"
         AUTHOR = configData["Author"]
@@ -165,23 +177,31 @@ def main():
 
     while True:
 
-        print("""
+        print("""        ========================================        
               __ _     _                          
          /(_//  )_)   /_| _/_/     )__/_ /  _ _ 
         (__//(_//____(  |(/(/()/)./  /(-(/)(-/  
                                         /       """)
 
-        print("""
-        Select an option:
-        1 - View look-up
-        2 - Create folders
-        3 - Change character names
-        4 - Mod workspace menu
-        0 - Exit
-        """)
+        print(f"""
+        ========================================
+        
+         [ Project and Misc. ]
+          1. View look-up
+          2. Create folders
+          3. Change character names
+        
+         [ Menus ]
+          4. Mod workspace menu
+          0. Quit
+        
+        ========================================""")
 
         if folderName:
-            print(f"        Current project: {folderName}\n")
+            print(f"""
+        Main Menu: {folderName}
+        
+        ========================================""")
 
         menuChoice = input("> ").strip()
         clearConsole()
@@ -203,7 +223,7 @@ def main():
             break
         else:
             clearConsole()
-            print("\n[WARNING] You messed something up. Try again.")
+            print("[WARNING] Invalid choice. Try again. :3c\n")
 
 # Look-up
 
@@ -230,7 +250,20 @@ def lookUp():
 
     pauseAndClear("menu")
 
-# Folder creation
+# Files management
+
+def askMaterialSubpath(charClean):
+    print("Enter the path where you wish your materials would be\n(e.g. Author228/Mario/Skin1 or VoersieDEV/GirlsFrontline2Exilium/Alva/SSR01)")
+
+    materialSubpath = input("> ").strip().replace("\\", "/")
+
+    if materialSubpath:
+        materialSubpath = materialSubpath.replace("materials/", "").strip("/")
+
+    if not materialSubpath:
+        materialSubpath = f"survivors/{charClean}"
+
+    return materialSubpath
 
 def generateAddonInfo(targetDir, displayCharName, targetSurvivor):
     addonInfoPath = Path(targetDir) / "addoninfo.txt"
@@ -265,7 +298,7 @@ def generateAddonInfo(targetDir, displayCharName, targetSurvivor):
     addonInfoPath.write_text(content, encoding="utf-8")
 
 def inputCharacterNames():
-    global charName, replaceName, charNameDisplay, folderName
+    global charName, replaceName, charNameDisplay, folderName, materialSubpath
     while True:
         rawChar = input("\nEnter the character name you're porting: ").strip()
         rawReplace = input("Enter the character name you're replacing: ").strip()
@@ -273,6 +306,7 @@ def inputCharacterNames():
             break
         print("[ERROR] Names cannot be empty. Try again.")
 
+    materialSubpath = None
     charNameDisplay = rawChar
     charName = rawChar.replace(" ", "")
     replaceName = rawReplace.replace(" ", "")
@@ -290,12 +324,16 @@ def ensureNames():
 def createSurvivorBaseDirs(baseTargetDir):
     for subPath in ("materials/vgui", "models/survivors", "models/weapons/arms"):
         (baseTargetDir / subPath).mkdir(parents=True, exist_ok=True)
-
+# noinspection PyTypeChecker,PyUnresolvedReferences
 def createFolders():
+    global materialSubpath
     ensureNames()
     rootPath = MODS_PATH / folderName
 
-    for baseSub in ("Decompiled/Viewmodel", "Decompiled/Worldmodel", "HUD"):
+    if not materialSubpath:
+        materialSubpath = askMaterialSubpath(charName)
+
+    for baseSub in ("Decompiled/Viewmodel", "Decompiled/Worldmodel", "HUD", "Textures"):
         createdPath = rootPath / baseSub
         createdPath.mkdir(parents=True, exist_ok=True)
         print(f"[SUCCESS] Created folder {createdPath}")
@@ -309,20 +347,32 @@ def createFolders():
             generateAddonInfo(targetDir, charNameDisplay, f"as {survivor}")
 
         pathMaterials = rootPath / f"{charName}Materials"
-        (pathMaterials / "materials" / "survivors" / charName).mkdir(parents=True, exist_ok=True)
+        (pathMaterials / "materials" / materialSubpath).mkdir(parents=True, exist_ok=True)
         generateAddonInfo(pathMaterials, charNameDisplay, "Shared Materials")
         print(f"[SUCCESS] Created shared materials folder: {pathMaterials}")
     else:
         targetDir = rootPath / f"{charName}{replaceName}"
         createSurvivorBaseDirs(targetDir)
-        (targetDir / "materials" / "survivors" / charName).mkdir(parents=True, exist_ok=True)
+        (targetDir / "materials" / materialSubpath).mkdir(parents=True, exist_ok=True)
         generateAddonInfo(targetDir, charNameDisplay, f"as {replaceName}")
 
     print(f"\n[SUCCESS] Structure is completely ready in: {folderName}")
     pauseAndClear("menu")
+# noinspection PyUnresolvedReferences
+def clearAddons():
+    deletedFiles = 0
+    for file in L4D2ADDONS_PATH.glob("*.vpk"):
+        if file.name.lower().startswith((charName.lower(), charNameDisplay.lower())):
+            file.unlink()
+            print(f"[SUCCESS] Deleted {file.name}!")
+            deletedFiles += 1
+
+    print(f"[INFO] No matching VPK files starting with {charName} were found.") if deletedFiles == 0 else print(f"[INFO] Files deleted: {deletedFiles}")
+
+    pauseAndClear("mod menu")
 
 # Compile
-
+# noinspection PyTypeChecker
 def buildSingleVPK(targetFolder):
     targetProjectPath = MODS_PATH / folderName / targetFolder
     if not targetProjectPath.is_dir():
@@ -352,7 +402,7 @@ def buildSingleVPK(targetFolder):
     except FileNotFoundError:
         print(f"[ERROR] Unable to compile {targetFolder}. vpk.exe not found at path: {VPK_PATH}")
         return False
-
+# noinspection PyTypeChecker
 def compileVPK():
     charClean, replaceClean, isEveryone = getProjectInfo()
     clearConsole()
@@ -384,7 +434,7 @@ def compileVPK():
         os.startfile(L4D2ADDONS_PATH)
 
     pauseAndClear("mod menu")
-
+# noinspection PyTypeChecker
 def compileModels():
     targetDecompiledFolder = MODS_PATH / folderName / "Decompiled"
     gameDir = L4D2_PATH / "left4dead2"
@@ -442,7 +492,7 @@ def compileModels():
     pauseAndClear("mod menu")
 
 # Автогены файлов
-
+# noinspection PyTypeChecker
 def autoEditQC():
     decompiledPath = MODS_PATH / folderName / "Decompiled"
 
@@ -541,24 +591,191 @@ def autoEditQC():
     print("\n[SUMMARY] All 8 .qc files were placed in original folder.")
     pauseAndClear("mod menu")
 
+def inspectDMX(dmxPath: Path) -> set[str]:
+    dm = datamodel.load(str(dmxPath))
+    materials = set()
+
+    for elem in dm.elements:
+        if elem.type == "DmeMaterial":
+            rawName = elem.get("mtlName", "")
+            if rawName:
+                matName = Path(rawName.replace("\\", "/")).stem
+                materials.add(matName)
+
+    return materials
+
+def inspectSMD(smdPath: Path) -> set[str]:
+    materials = set()
+    inTriangles = False
+    lineIndex = 0
+
+    with smdPath.open("r", encoding="utf-8", errors="ignore") as f:
+        for line in f:
+            stripped = line.strip()
+            if not stripped:
+                continue
+
+            if stripped == "triangles":
+                inTriangles = True
+                continue
+            elif stripped == "end" and inTriangles:
+                break
+
+            if inTriangles:
+                # Каждая 4-я строка (индекс 0, 4, 8...) — это имя материала
+                if lineIndex % 4 == 0:
+                    # Убираем расширение .vmt/.bmp, если экспортер его добавил
+                    matName = Path(stripped).stem
+                    materials.add(matName)
+                lineIndex += 1
+
+    return materials
+
+def modelMaterialsParser(dMList: list[Path], dMPath: Path) -> list[str]:
+    if not dMList:
+        print("[ERROR] No .smd or .dmx models found in Decompiled folder!")
+        pauseAndClear("mod menu")
+        return []
+
+    print("\nDecompiled models available for parsing:")
+    for idx, dMPathFull in enumerate(dMList, 1):
+        relPath = dMPathFull.relative_to(dMPath)
+        print(f"{idx} - {relPath}")
+
+    try:
+        dMChoice = int(input("\nSelect a decompiled model: ")) - 1
+        if not (0 <= dMChoice < len(dMList)):
+            raise IndexError
+    except (ValueError, IndexError):
+        print("[ERROR] Invalid decompiled model selection.")
+        pauseAndClear("mod menu")
+        return []
+
+    sourceDMPath = dMList[dMChoice]
+
+    if sourceDMPath.suffix.lower() == ".dmx":
+        found = inspectDMX(sourceDMPath)
+    else:
+        found = inspectSMD(sourceDMPath)
+
+    return sorted(found)
+
+def buildVmtText(texBase: str, matSubpath: str, style: str, subtype: str) -> str:
+    if style == "anime":
+        return f'''Patch
+{{
+\tInclude "materials/models/survivors/survivors_it_shared.vmt"
+\tInsert
+\t{{
+\t"$BaseTexture"\t\t\t\t\t\t"{texBase}_d"
+\t"$BumpMap"\t\t\t\t\t\t\t"dev/flat_normal"
+\t"$LightWarpTexture"\t\t\t\t"{matSubpath}/shader"
+\t"$NoDecal"\t\t\t\t\t\t\t"1"
+
+\t"$Phong"\t\t\t\t\t\t\t"1"
+\t"$PhongBoost"\t\t\t\t\t\t"0"
+\t"$PhongAlbedoTint"\t\t\t\t\t"1"
+\t"$PhongFresnelRanges"\t\t\t\t"[.3 1 8]"
+\t"$PhongExponent"\t\t\t\t\t"1"
+
+\t"$HalfLambert"\t\t\t\t\t\t"1"
+\t}}
+}}'''
+
+    envTint = "[.5 .5 .5]" if subtype == "metal" else "[.2 .2 .2]"
+    phongBoost = {"metal": "5", "cloth": "2.5", "skin": "1.5"}[subtype]
+    return f'''Patch
+{{
+\tInclude "materials/models/survivors/survivors_it_shared.vmt"
+\tInsert
+\t{{
+\t"$BaseTexture"\t\t\t\t\t\t"{texBase}_d"
+\t"$BumpMap"\t\t\t\t\t\t\t"{texBase}_n"
+\t"$NoDecal"\t\t\t\t\t\t\t"1"
+
+\t"$EnvMap"\t\t\t\t\t\t\t"env_cubemap"
+\t"$EnvMapTint"\t\t\t\t\t\t"{envTint}"
+\t"$NormalMapAlphaEnvMapMask"\t\t\t"1"
+
+\t"$Phong"\t\t\t\t\t\t\t"1"
+\t"$PhongBoost"\t\t\t\t\t\t"{phongBoost}"
+\t"$PhongAlbedoTint"\t\t\t\t\t"1"
+\t"$PhongTint"\t\t\t\t\t\t"[.85 .85 1]"
+\t"$PhongFresnelRanges"\t\t\t\t"[.1 .65 30]"
+\t"$PhongExponentTexture"\t\t\t\t"{texBase}_e"
+
+\t"$RimLight"\t\t\t\t\t\t"1"
+\t"$RimMask"\t\t\t\t\t\t\t"1"
+
+\t"$HalfLambert"\t\t\t\t\t\t"1"
+\t}}
+}}'''
+
 def autoGenVMT():
+    global materialSubpath
     charClean, replaceClean, isEveryone = getProjectInfo()
+
+    if not materialSubpath:
+        materialSubpath = askMaterialSubpath(charClean)
+
+    innerName = f"{charClean}Materials" if isEveryone else f"{charClean}{replaceClean}"
+    targetFolder = MODS_PATH / f"{charClean}_{replaceClean}" / innerName / "materials" / Path(materialSubpath)
+
+    decompiledRoot = MODS_PATH / folderName / "Decompiled"
+    decompiledModels = [
+        p for p in decompiledRoot.rglob("*")
+        if p.is_file() and p.suffix.lower() in (".smd", ".dmx")
+    ]
 
     print('''
         Material style:
         1 - Standard (PBR-like: Cloth, Metal, Detailed Skin)
         2 - Anime (Flat/Soft shading: Face, Anime Skin)
-        3 - Info
+        3 - Parse materials from SMD/DMX and create templates
+        4 - Info
         0 - Cancel
     ''')
     styleChoice = input("Select material style: ").strip()
     clearConsole()
 
+    if styleChoice == "3":
+        materials = modelMaterialsParser(decompiledModels, decompiledRoot)
+        if not materials:
+            return
+
+        print(f"\n[INFO] Found {len(materials)} material(s): {', '.join(materials)}")
+        targetFolder.mkdir(parents=True, exist_ok=True)
+
+        presets = {
+            "1": ("std", "skin"),
+            "2": ("std", "cloth"),
+            "3": ("std", "metal"),
+            "4": ("anime", "zaglushka"),
+        }
+
+        for matName in materials:
+            print(f"\n--- Material: {matName} ---")
+            print("1 - Standard: Skin | 2 - Standard: Cloth | 3 - Standard: Metal | 4 - Anime | 0 - Skip")
+            presetChoice = input("Select preset (Default - Skip): ").strip()
+
+            if presetChoice in presets:
+                style, subtype = presets[presetChoice]
+                texBase = f"{materialSubpath}/{matName}"
+                materialPath = targetFolder / f"{matName}.vmt"
+                materialPath.write_text(buildVmtText(texBase, materialSubpath, style, subtype), encoding="utf-8")
+                print(f"[SUCCESS] Saved: {materialPath.name}")
+            else:
+                print(f"[SKIPPED] {matName}")
+
+        pauseAndClear("mod menu")
+        return
+
+    # --- Стандартный одиночный режим (1 или 2) ---
     if styleChoice == "1":
         materialType = "std"
     elif styleChoice == "2":
         materialType = "anime"
-    elif styleChoice == "3":
+    elif styleChoice == "4":
         print(
             "\tTip: For models like Girls' Frontline 2 (with normal maps and RMO masks),\n"
             "\tuse Standard style for clothes/body and Anime style for the face.\n\n"
@@ -593,71 +810,19 @@ def autoGenVMT():
         return
 
     materialSubtype = subtypes[subtypeChoice]
-    innerName = f"{charClean}Materials" if isEveryone else f"{charClean}{replaceClean}"
-    targetFolder = MODS_PATH / f"{charClean}_{replaceClean}" / innerName / "materials" / "survivors" / charClean
     targetFolder.mkdir(parents=True, exist_ok=True)
     materialPath = targetFolder / f"{materialSubtype}.vmt"
-    texBase = f"survivors/{charClean}/{materialSubtype}"
+    texBase = f"{materialSubpath}/{materialSubtype}"
 
-    if materialType == "anime":
-        content = f'''Patch
-{{
-\tInclude "materials/models/survivors/survivors_it_shared.vmt"
-\tInsert
-\t{{
-\t"$BaseTexture"\t\t\t\t\t\t"{texBase}_d"
-\t"$BumpMap"\t\t\t\t\t\t\t"dev/flat_normal"
-\t"$LightWarpTexture"\t\t\t\t"survivors/{charClean}/shader"
-\t"$NoDecal"\t\t\t\t\t\t\t"1"
-
-\t"$Phong"\t\t\t\t\t\t\t"1"
-\t"$PhongBoost"\t\t\t\t\t\t"0"
-\t"$PhongAlbedoTint"\t\t\t\t\t"1"
-\t"$PhongFresnelRanges"\t\t\t\t"[.3 1 8]"
-\t"$PhongExponent"\t\t\t\t\t"1"
-
-\t"$HalfLambert"\t\t\t\t\t\t"1"
-\t}}
-}}'''
-    else:
-        envTint = "[.5 .5 .5]" if materialSubtype == "metal" else "[.2 .2 .2]"
-        phongBoost = {"metal": "5", "cloth": "2.5", "skin": "1.5"}[materialSubtype]
-        content = f'''Patch
-{{
-\tInclude "materials/models/survivors/survivors_it_shared.vmt"
-\tInsert
-\t{{
-\t"$BaseTexture"\t\t\t\t\t\t"{texBase}_d"
-\t"$BumpMap"\t\t\t\t\t\t\t"{texBase}_n"
-\t"$NoDecal"\t\t\t\t\t\t\t"1"
-
-\t"$EnvMap"\t\t\t\t\t\t\t"env_cubemap"
-\t"$EnvMapTint"\t\t\t\t\t\t"{envTint}"
-\t"$NormalMapAlphaEnvMapMask"\t\t\t"1"
-
-\t"$Phong"\t\t\t\t\t\t\t"1"
-\t"$PhongBoost"\t\t\t\t\t\t"{phongBoost}"
-\t"$PhongAlbedoTint"\t\t\t\t\t"1"
-\t"$PhongTint"\t\t\t\t\t\t"[.85 .85 1]"
-\t"$PhongFresnelRanges"\t\t\t\t"[.1 .65 30]"
-\t"$PhongExponentTexture"\t\t\t\t"{texBase}_e"
-
-\t"$RimLight"\t\t\t\t\t\t"1"
-\t"$RimMask"\t\t\t\t\t\t\t"1"
-
-\t"$HalfLambert"\t\t\t\t\t\t"1"
-\t}}
-}}'''
-    materialPath.write_text(content, encoding="utf-8")
+    materialPath.write_text(buildVmtText(texBase, materialSubpath, materialType, materialSubtype), encoding="utf-8")
     print(f"[SUCCESS] {materialSubtype}.vmt saved to: {materialPath}")
     pauseAndClear("mod menu")
-
+# noinspection PyUnresolvedReferences
 def autoGenQC():
-    global folderName
+    global folderName, charName, replaceName, materialSubpath
 
-    charNameRaw, replaceNameRaw = folderName.split('_', 1)
-    charName = charNameRaw.replace(" ", "")
-    replaceName = replaceNameRaw.replace(" ", "")
+    if not materialSubpath:
+        materialSubpath = askMaterialSubpath(charName)
 
     print('''
         QC Style:
@@ -1466,7 +1631,7 @@ $BoneMerge "ValveBiped.weapon_bone"'''
 \tforceboneposrot "ValveBiped.weapon_bolt_l" 0.000000 0.000000 0.000000'''
 
     nekoMDLProportionTrickSets = [nickBones, rochelleBones, coachBones, ellisBones, billBones, zoeyBones, louisBones, francisBones]
-    # nekoMDLProportionTrickSets = [nickBones, rochelleBones, coachBones, ellisBones, zoeyBones, zoeyBones, zoeyBones, zoeyBones] # Почти все кости. Мне самому бы это уже надо, я Альву поскорее хочу портировать из GF2 в L4D2, а не сделав все кости, не могу воспользоваться программой, а значит даже уже сделанными костями Зой не могу воспользоваться :3
+    # nekoMDLProportionTrickSets = [nickBones, rochelleBones, coachBones, ellisBones, zoeyBones, zoeyBones, zoeyBones, zoeyBones] # Почти все кости. Мне самому бы это уже надо, я Альву поскорее хочу портировать из GF2 в L4D2, а не сделав все кости, не могу воспользоваться программой, а значит даже уже сделанными костями Зой не могу воспользоваться. :3
     proportionTrick = nekoMDLProportionTrickSets[donorIdx]
 
     nekoMDLWorldTemplate = f'''// Generated by L4D2 Addon.Helper (NekoMDL Template)
@@ -1511,7 +1676,7 @@ $Animation a_reference "{charName}_reference.dmx" {{ // Again, change it in case
 {commonBonesAndStuff}
 
 $CDMaterials ""
-$CDMaterials "survivors/{charName}/"
+$CDMaterials "{materialSubpath}/"
 
 $PoseParameter "body_pitch" -90 90 loop 360
 $PoseParameter "body_yaw" -90 90 loop 360
@@ -1594,7 +1759,7 @@ $AmbientBoost
 $MostlyOpaque
 
 $CDMaterials ""
-$CDMaterials "survivors/{charName}/"
+$CDMaterials "{materialSubpath}/"
 
 {commonBonesAndStuff}
 
@@ -1645,7 +1810,7 @@ $Contents "solid"
 $IllumPosition -0.075 1.027 30.768
 
 $CDMaterials ""
-$CDMaterials "survivors/{charName}/"
+$CDMaterials "{materialSubpath}/"
 
 {viewmodelBonesAndStuff}
 
@@ -1677,9 +1842,164 @@ $Sequence "idle" {{
         QCIsPath.mkdir(parents=True, exist_ok=True)
     else:
         pass
-    
+
 
     print(f"\n[SUCCESS] Template QC saved to: {outputPath}")
+    pauseAndClear("mod menu")
+
+def runVtfCmd(
+    pngPath: Path,
+    outDir: Path,
+    fmt: str,
+    clampSize: int | None = None,
+    exactSize: tuple[int, int] | None = None,
+    isNormal: bool = False,
+    isNoMip: bool = False,
+    isSrgb: bool = False,
+):
+    cmd = [
+        str(VTFCMD_PATH),
+        "-file", str(pngPath),
+        "-output", str(outDir),
+        "-format", fmt,
+        "-alphaformat", fmt,
+        "-silent",
+    ]
+    if isSrgb:
+        cmd.append("-srgb")
+    if exactSize:
+        w, h = exactSize
+        cmd.extend(["-resize", "-rmethod", "BIGGEST", "-rwidth", str(w), "-rheight", str(h)])
+    elif clampSize:
+        cmd.extend(["-resize", "-rclampwidth", str(clampSize), "-rclampheight", str(clampSize)])
+    if isNormal:
+        cmd.extend(["-flag", "NORMAL"])
+    if isNoMip:
+        cmd.extend(["-nomipmaps", "-flag", "NOMIP", "-flag", "NOLOD", "-flag", "CLAMPS", "-flag", "CLAMPT"])
+
+    subprocess.run(cmd, check=True)
+
+def PNGVTF():
+    global materialSubpath
+    if not VTFCMD_PATH or not VTFCMD_PATH.exists():
+        print("[ERROR] VTFCMDPath is not configured or VTFCmd.exe not found. Check config.json.")
+        pauseAndClear("mod menu")
+        return
+
+    charClean, replaceClean, isEveryone = getProjectInfo()
+    srcDir = MODS_PATH / folderName / "Textures"
+    if not srcDir.exists():
+        print(f"[ERROR] Folder 'Textures' not found in {folderName}.")
+        pauseAndClear("mod menu")
+        return
+
+    pngFiles = [p for p in srcDir.iterdir() if p.is_file() and p.suffix.lower() == ".png"]
+    if not pngFiles:
+        print("[INFO] No .png files found in Textures folder.")
+        pauseAndClear("mod menu")
+        return
+
+    if not materialSubpath:
+        materialSubpath = askMaterialSubpath(charClean)
+
+    innerName = f"{charClean}Materials" if isEveryone else f"{charClean}{replaceClean}"
+    targetFolder = MODS_PATH / f"{charClean}_{replaceClean}" / innerName / "materials" / Path(materialSubpath)
+    targetFolder.mkdir(parents=True, exist_ok=True)
+
+    diffuseCount = sum(1 for p in pngFiles if p.stem.lower().endswith("_d"))
+    isHeavy = diffuseCount >= 6
+
+    baseSize = 1024 if isHeavy else 2048
+    expSize = 512 if isHeavy else 1024
+    normFmt = "DXT5" if isHeavy else "RGBA8888"
+
+    print(f"[INFO] Detected {diffuseCount} material(s) -> {'Heavy (6+)' if isHeavy else 'Light (<=5)'} preset (Base: {baseSize}px, Normals: {normFmt})\n")
+
+    for png in pngFiles:
+        stemLower = png.stem.lower()
+        try:
+            if stemLower == "shader":
+                runVtfCmd(png, targetFolder, fmt="RGB888", isNoMip=True, isSrgb=True)
+            elif stemLower.endswith("_n"):
+                runVtfCmd(png, targetFolder, fmt=normFmt, clampSize=baseSize, isNormal=True)
+            elif stemLower.endswith("_e"):
+                runVtfCmd(png, targetFolder, fmt="DXT5", clampSize=expSize)
+            else:
+                runVtfCmd(png, targetFolder, fmt="DXT5", clampSize=baseSize, isSrgb=True)
+            print(f"[SUCCESS] Converted: {png.stem}.vtf")
+        except subprocess.CalledProcessError as e:
+            print(f"[ERROR] Failed to convert {png.name}: {e}")
+
+    pauseAndClear("mod menu")
+
+HUD_SPECS = {
+    "Incap": {"size": (256, 128)},
+    "Lobby": {"size": (128, 128)},
+    "Panel": {"size": (128, 128)},
+}
+
+def getHudOutName(baseName: str, codes: dict) -> str:
+    if baseName == "Lobby":
+        return codes["lobby"]
+    if baseName == "Incap":
+        return f"s_panel_{codes['world']}_incap.vtf"
+    return f"s_panel_{codes['world']}.vtf"
+
+def findHudFile(hudDir: Path, stemName: str, ext: str):
+    for file in hudDir.iterdir():
+        if file.is_file() and file.stem.lower() == stemName.lower() and file.suffix.lower() == ext:
+            return file
+    return None
+
+def HUDVTF():
+    charClean, replaceClean, isEveryone = getProjectInfo()
+    hudDir = MODS_PATH / folderName / "HUD"
+
+    if not hudDir.exists():
+        print(f"[ERROR] HUD folder not found in {folderName}.")
+        pauseAndClear("mod menu")
+        return
+
+    if isEveryone:
+        targets = list(SURVIVORS_DATA.items())
+    else:
+        match = next(
+            ((name, codes) for name, codes in SURVIVORS_DATA.items() if name.lower() == replaceClean.lower()),
+            None,
+        )
+        if not match:
+            print(f"[ERROR] Unknown survivor: {replaceClean}")
+            pauseAndClear("mod menu")
+            return
+        targets = [match]
+
+    for baseName, spec in HUD_SPECS.items():
+        vtfFile = findHudFile(hudDir, baseName, ".vtf")
+        pngFile = findHudFile(hudDir, baseName, ".png")
+
+        if not vtfFile and pngFile:
+            if not VTFCMD_PATH or not VTFCMD_PATH.exists():
+                print(f"[WARNING] Found {pngFile.name}, but VTFCmd.exe is not configured.")
+                continue
+            try:
+                runVtfCmd(pngFile, hudDir, fmt="DXT5", exactSize=spec["size"], isNoMip=True, isSrgb=True)
+            except subprocess.CalledProcessError as e:
+                print(f"[ERROR] Failed to convert {pngFile.name}: {e}")
+                continue
+
+            vtfFile = findHudFile(hudDir, baseName, ".vtf")
+
+        if not vtfFile:
+            print(f"[WARNING] {baseName}.vtf / {baseName}.png not found, skipping.")
+            continue
+
+        for survivorName, codes in targets:
+            vguiDir = MODS_PATH / folderName / f"{charClean}{survivorName}" / "materials" / "vgui"
+            vguiDir.mkdir(parents=True, exist_ok=True)
+            outName = getHudOutName(baseName, codes)
+            shutil.copy2(vtfFile, vguiDir / outName)
+            print(f"[SUCCESS] {vtfFile.name} -> {charClean}{survivorName}/materials/vgui/{outName}")
+
     pauseAndClear("mod menu")
 
 # Мини-скрипт. :3
@@ -1694,29 +2014,61 @@ def changeNames():
 def modMenu():
     if not folderName:
         modSelector()
-    while folderName:
-        print("""
-        Mod Menu:
-        1 - Pack to VPK
-        2 - Modify .qc for "Everyone" type of mods
-        3 - Compile all models in the folder
-        4 - Generate .VMT example for a mod
-        5 - Generate .QC template for a mod
-        6 - Mod Select
-        0 - Back to Main Menu
-        """)
+    if not folderName:
+        return
 
-        print(f"    Current project: {folderName}")
-        menuChoice = input().strip()
+    _, _, isEveryone = getProjectInfo()
+
+    innerName = f"{charName}{replaceName}"
+    if isEveryone == True:
+        innerFolder = MODS_PATH / folderName / "HUD"
+    else: innerFolder = MODS_PATH / folderName / innerName
+
+    if not innerFolder.exists():
+        print(f"Have you created folders for {folderName}?")
+        pauseAndClear("menu")
+        return
+
+    while folderName:
+        print(f"""        ========================================
+        
+         Mod Workspace: {folderName}
+        
+        ========================================
+        
+         [ QC & Models ]
+          1. Generate QC template
+          2. Modify QC for "Everyone"
+          3. Compile all models
+        
+         [ Materials & HUD ]
+          4. Generate VMT materials
+          5. Convert images to textures (PNG -> VTF)
+          6. Convert & sort HUD icons (PNG -> VTF)
+        
+         [ Packaging & Game ]
+          7. Compile to VPK (and install)
+          8. Clean project VPKs from addons
+        
+         [ Project ]
+          9. Mod Selector
+          0. Back to Main Menu
+          
+        ========================================""")
+
+        menuChoice = input("> ").strip()
         clearConsole()
 
         actions = {
-            "1": compileVPK,
+            "1": autoGenQC,
             "2": autoEditQC,
             "3": compileModels,
             "4": autoGenVMT,
-            "5": autoGenQC,
-            "6": modSelector
+            "5": PNGVTF,
+            "6": HUDVTF,
+            "7": compileVPK,
+            "8": clearAddons,
+            "9": modSelector
         }
 
         if menuChoice in actions:
@@ -1727,10 +2079,10 @@ def modMenu():
             clearConsole()
             return
         else:
-            print("\nYou've messed up something. Try again.")
+            print("[WARNING] Invalid choice. Try again. :3c\n")
 
 def modSelector():
-    global folderName, charName, replaceName, charNameDisplay
+    global folderName, charName, replaceName, charNameDisplay, materialSubpath
 
     if not MODS_PATH.exists():
         print("[ERROR] Source mods files folder can't be found.")
@@ -1774,6 +2126,7 @@ def modSelector():
     folderName = subDirs[choice]
     charName, replaceName, _ = getProjectInfo(folderName)
     charNameDisplay = charName
+    materialSubpath = None
 
     addonInfoFiles = list((MODS_PATH / folderName).rglob("addoninfo.txt"))
     if addonInfoFiles:

@@ -8,13 +8,17 @@
 #include <chrono>
 #include <thread>
 #include <map>
+#include <set>
 #include <algorithm>
 #include <cctype>
 #include <array>
+#include <unordered_map>
 
 using namespace std::chrono_literals;
 namespace fs = std::filesystem;
 struct ModState {
+    bool isEveryone = false;
+    bool coolWorkFurther = false;
     std::string charName = "";
     std::string replaceName = "";
     std::string folderName = "";
@@ -22,6 +26,27 @@ struct ModState {
     fs::path MODS_PATH = "C:\\Users\\Voersie\\Documents\\L4D2_Mods";
     std::string AUTHOR = "VoersieDEV";
 };
+struct SurvivorInfo {
+    std::string world;
+    std::string view;
+    std::string lobby;
+};
+std::unordered_map<std::string, SurvivorInfo> SURVIVORS_DATA = {
+    {"Nick", {"gambler", "gambler_new", "s_panel_lobby_gambler.vtf"}},
+    {"Rochelle", {"producer", "producer_new", "s_panel_lobby_producer.vtf"}},
+    {"Coach", {"coach", "coach_new", "s_panel_lobby_coach.vtf"}},
+    {"Ellis", {"mechanic", "mechanic_new", "s_panel_lobby_mechanic.vtf"}},
+    {"Bill", {"namvet", "bill", "select_bill.vtf"}},
+    {"Zoey", {"teenangst", "zoey", "select_zoey.vtf"}},
+    {"Louis", {"manager", "louis", "select_louis.vtf"}},
+    {"Francis", {"biker", "francis", "select_francis.vtf"}}
+};
+std::unordered_map<std::string, std::unordered_map<int, int>> HUD_SPECS = {
+    {"Incap", {256, 128}},
+    {"Lobby", {256, 256}},
+    {"Panel", {128, 128}}
+};
+
 
 /* Буду СТАРАТЬСЯ(ключевое слово, lol) поддерживать порядок объявлений функций как тут. 
 То есть, в самом файле lookUp не будет раньше clearConsole */
@@ -34,12 +59,13 @@ void ensureNames(ModState& state);
 void generateAddonInfo(const fs::path& targetDir, ModState& state);
 void askMaterialSubpath(ModState& state);
 void lookUp();
-void changeNames(ModState& state, bool ensureOrNot);
 void createFolders(ModState& state);
+void changeNames(ModState& state, bool ensureOrNot);
+void modMenu(ModState& state);
+void modSelector();
 void loadConfig();
 
-int main()
-{
+int main() {
     clearConsole();
     ModState state;
     while(true) { // Попытка сделать While True:
@@ -73,7 +99,7 @@ int main()
 
         if (!state.folderName.empty()) {
             std::cout << std::format(R"(
-        Main Menu: {folderName}
+        Main Menu: {}
         
         ========================================)", state.folderName);
         } else {
@@ -100,6 +126,9 @@ int main()
         } else if (menuChoice == "3") {
             clearConsole();
             changeNames(state, false);
+        } else if (menuChoice == "4") {
+            clearConsole();
+            modMenu(state);
         } else {
             clearConsole();
             std::cout << "Something is wrong. Try again.";
@@ -119,7 +148,11 @@ std::string toLower(std::string str) {
     return str;
 }
 void clearConsole() {
+#ifdef _WIN32
     system("cls");
+#else
+    system("clear");
+#endif
 }
 void backToMenu(bool menuType) {
     std::string enter;
@@ -216,7 +249,6 @@ void askMaterialSubpath(ModState& state) {
 }
 
 // Функции главного меню
-
 void lookUp()
 {
     std::cout << R"(
@@ -322,24 +354,126 @@ void changeNames(ModState& state, bool ensureOrNot) {
         backToMenu(true);
     }
 }
+// Функции второго меню
+void modMenu(ModState& state) {
+    fs::path innerFolder = "Placeholder";
 
-void modMenu (ModState& state) {
     if (state.folderName.empty()) {
         modSelector();
     }
     if (state.folderName.empty()) {
+        std::cout << "Mod wasn't selected\n";
         return;
     }
 
     std::string innerName = state.charName + state.replaceName;
     if (toLower(state.replaceName) == "everyone") {
-        bool isEveryone = true;
+        state.isEveryone = true;
     } else {
-        bool isEveryone = false;
+        state.isEveryone = false;
     }
     
+    if (state.isEveryone) {
+        innerFolder = state.MODS_PATH / state.folderName / "HUD";
+    } else {
+        innerFolder = state.MODS_PATH / state.folderName / innerName;
+    }
+
+    if (!fs::exists(innerFolder)) {
+        std::cout << "Have you created folders for " << state.folderName;
+        backToMenu(true);
+        return;
+    }
+
+    if (!state.folderName.empty()) {
+        state.coolWorkFurther = true;
+    }
+
+    while (state.coolWorkFurther == true) {
+        std::cout << std::format(R"(        ========================================
+        
+         Mod Workspace: {}
+        
+        ========================================
+        
+         [ QC & Models ]
+          1. Generate QC template
+          2. Modify QC for "Everyone"
+          3. Compile all models
+        
+         [ Materials & HUD ]
+          4. Generate VMT materials
+          5. Convert images to textures (PNG -> VTF)
+          6. Convert & sort HUD icons (PNG -> VTF)
+        
+         [ Packaging & Game ]
+          7. Compile to VPK (and install)
+          8. Clean project VPKs from addons
+        
+         [ Project ]
+          9. Mod Selector
+          0. Back to Main Menu
+          
+        ========================================)", state.folderName);
+        
+        std::cout << "\n\n> ";
+        std::string menuChoice;
+        std::getline(std::cin, menuChoice);
+    }
 }
 
-void modSelector() {
+void modSelector(ModState& state) {
+    if (!fs::exists(state.MODS_PATH)) {
+        std::cout << "\n[ERROR] Source mods files folder can't be found";
+        return;
+    }
 
+    std::set<std::string> validTargets = {"bill", "zoey", "louis", "francis", 
+        "nick", "rochelle", "coach", "ellis", 
+        "everyone"};
+    
+    // if d.is_dir() and "_" in d.name and d.name.split("_", 1)[1].replace(" ", "").lower() in validTargets
+    // Кринж ебаный
+    std::vector<std::string> subDirs;
+
+    for (const auto& entry : fs::directory_iterator(state.MODS_PATH)) {
+        if (!entry.is_directory()) {
+            continue;
+        }
+
+        std::string dirName = entry.path().filename().string();
+        size_t underscorePos = dirName.find("_");
+        if (underscorePos == std::string::npos) {
+            continue;
+        }
+
+        std::string targetDir = dirName.substr(underscorePos + 1);
+
+        std::erase(targetDir, ' ');
+
+        if (validTargets.contains(targetDir)){
+            subDirs.push_back(dirName);
+        }
+    }
+
+    std::sort(subDirs.begin(), subDirs.end());
+
+    if (subDirs.empty()) {
+        std::cout << "\n\n[INFO] There's no mod in the folder yet";
+        backToMenu(true);
+        return;
+    }
+
+    std::cout << "\n\nAvailable mods for work with:";
+
+    for (const auto& entry : subDirs) {
+        size_t underscorePos = entry.find("_");
+        std::string charName = entry.substr(0, underscorePos);
+        std::string replaceName = entry.substr(underscorePos + 1);
+        bool isEveryone = (toLower(replaceName) == "everyone");
+
+        if (isEveryone == true) {
+
+        }
+    }
 }

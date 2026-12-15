@@ -13,20 +13,31 @@
 #include <cctype>
 #include <array>
 #include <unordered_map>
+#include "json.hpp"
 
 using namespace std::chrono_literals;
+using json = nlohmann::json;
 namespace fs = std::filesystem;
-struct ModState {
+struct ModState
+{
     bool isEveryone = false;
     bool coolWorkFurther = false;
     std::string charName = "";
     std::string replaceName = "";
     std::string folderName = "";
     std::string materialsRelative = "";
-    fs::path MODS_PATH = "C:\\Users\\Voersie\\Documents\\L4D2_Mods";
-    std::string AUTHOR = "VoersieDEV";
+
+    fs::path MODS_PATH;
+    fs::path L4D2_PATH;
+    fs::path L4D2ADDONS_PATH;
+    fs::path VPK_PATH;
+    fs::path STUDIOMDL_PATH;
+    fs::path VTFCMD_PATH;
+    std::string AUTHOR = "default";
+    std::string COMPILER = "studiomdl.exe";
 };
-struct SurvivorInfo {
+struct SurvivorInfo
+{
     std::string world;
     std::string view;
     std::string lobby;
@@ -41,7 +52,7 @@ std::unordered_map<std::string, SurvivorInfo> SURVIVORS_DATA = {
     {"Louis", {"manager", "louis", "select_louis.vtf"}},
     {"Francis", {"biker", "francis", "select_francis.vtf"}}
 };
-std::unordered_map<std::string, std::unordered_map<int, int>> HUD_SPECS = {
+std::unordered_map<std::string, std::pair<int, int>> HUD_SPECS = {
     {"Incap", {256, 128}},
     {"Lobby", {256, 256}},
     {"Panel", {128, 128}}
@@ -61,13 +72,74 @@ void askMaterialSubpath(ModState& state);
 void lookUp();
 void createFolders(ModState& state);
 void changeNames(ModState& state, bool ensureOrNot);
+// Функции второго меню
 void modMenu(ModState& state);
-void modSelector();
-void loadConfig();
+void modSelector(ModState& state);
 
-int main() {
+bool loadConfig(ModState& state, const fs::path& configFile="config.json")
+{
+    std::cout << "[INFO] Loading configuration from " << configFile << "...\n";
+
+    json defaultConfig = {
+        {"modsPath", "C:/Users/{username}/Documents/L4D2_Mods"},
+        {"L4D2Path", "C:/Program Files (x86)/Steam/steamapps/common/Left 4 Dead 2"},
+        {"Author", "default"},
+        {"YourStudioMDL", "studiomdl.exe"},
+        {"VTFCMDPath", ""}
+    };
+
+    if (!fs::exists(configFile)) {
+        std::cout << "[WARNING] Configuration file not found: " << configFile << " Creating default config...\n";
+        std::ofstream file(configFile);
+        if ((file.is_open())) {
+            file << defaultConfig.dump(4);
+            std::cout << "[INFO] Please configure " << configFile << " and RESTART the script.\n";
+        } else {
+            std::cout << "[ERROR] Failed to create default config.json file.\n";
+        }
+        return false;
+    }
+
+    try {
+        std::ifstream config(configFile);
+        json configData = json::parse(config);
+
+        for (auto& [key, val] : defaultConfig.items()) {
+            if (!configData.contains(key)) {
+                std::cout << "[ERROR] Missing required key in config.json: '" << key << "'\n";
+                return false;
+            }
+        }
+
+        state.MODS_PATH = configData["modsPath"].get<std::string>();
+        state.L4D2_PATH = configData["L4D2Path"].get<std::string>();
+        state.VTFCMD_PATH = configData["VTFCMDPath"].get<std::string>();
+        state.VPK_PATH = state.MODS_PATH / "bin" / "vpk.exe";
+        state.L4D2ADDONS_PATH = state.L4D2_PATH / "left4dead2" / "addons";
+        state.AUTHOR = configData["Author"].get<std::string>();
+        state.COMPILER = configData["YourStudioMDL"].get<std::string>();
+        state.STUDIOMDL_PATH = state.L4D2_PATH / "bin" / state.COMPILER;
+        std::cout << "[SUCCESS] Configuration loaded successfully.\n";
+        return true;
+    } catch (const json::parse_error& e) {
+        std::cout << "[ERROR] JSON syntax error: " << e.what() << "\n";
+        return false;
+    } catch (const std::exception& e) {
+        std::cout << "[ERROR] Unexpected configuration error: " << e.what() << "\n";
+        return false;
+    }
+}
+
+int main()
+{
     clearConsole();
     ModState state;
+    loadConfig(state, "config.json");
+    if (!loadConfig) {
+        std::cout << "[ERROR] Configuration file was not loaded. Read the error above.\n";
+        return 1;
+    }
+
     while(true) { // Попытка сделать While True:
 
         // Типа логотип
@@ -99,9 +171,12 @@ int main() {
 
         if (!state.folderName.empty()) {
             std::cout << std::format(R"(
+
         Main Menu: {}
         
-        ========================================)", state.folderName);
+        ========================================
+        
+> )", state.folderName);
         } else {
             std::cout << "\n\n> ";
         }
@@ -141,38 +216,43 @@ int main() {
 /* Поделил их на главные и второстепенные. 
 Главные используются везде где только можно и нельзя. 
 Второстепенные - только в определённом кругу функций. */
-std::string toLower(std::string str) {
+std::string toLower(std::string str)
+{
     std::transform(str.begin(), str.end(), str.begin(), [](unsigned char c) {
         return std::tolower(c);
     });
     return str;
 }
-void clearConsole() {
-#ifdef _WIN32
-    system("cls");
-#else
-    system("clear");
-#endif
+void clearConsole()
+{
+    #ifdef _WIN32
+        system("cls");
+    #else
+        system("clear");
+    #endif
 }
-void backToMenu(bool menuType) {
+void backToMenu(bool menuType)
+{
     std::string enter;
     std::cout << "\n\nPress Enter to continue";
     std::getline(std::cin, enter);
     clearConsole();
     if (menuType == true) {
-        std::cout << "\nReturn to menu...\n";
+        std::cout << "Return to menu...\n";
     } else {
-        std::cout << "\nReturn to mod menu...\n";
+        std::cout << "Return to mod menu...\n";
     }
     std::this_thread::sleep_for(1s);
     clearConsole();
 }
-void voersieInputEmpty(std::string_view prompt, std::string& parameter) {
+void voersieInputEmpty(std::string_view prompt, std::string& parameter)
+{
     std::cout << prompt;
     std::getline(std::cin, parameter);
     std::erase(parameter, ' ');
 }
-void voersieCreateFolder(fs::path parameter) {
+void voersieCreateFolder(fs::path parameter)
+{
     fs::create_directories(parameter);
     if (fs::exists(parameter)) {
         std::cout << "[DEBUG] Folder " << parameter << " was created.\n";
@@ -181,12 +261,14 @@ void voersieCreateFolder(fs::path parameter) {
     }
 }
 // Второстепенные для главных функций
-void ensureNames(ModState& state) {
+void ensureNames(ModState& state)
+{
     if (state.charName.empty() || state.replaceName.empty() || state.folderName.empty()) {
         changeNames(state, true);
     }
 }
-void generateAddonInfo(const fs::path& targetDir, ModState& state) {
+void generateAddonInfo(const fs::path& targetDir, ModState& state)
+{
     fs::path path = targetDir / "addoninfo.txt";
 
     std::string content = std::format(R"("Addoninfo"
@@ -224,8 +306,9 @@ void generateAddonInfo(const fs::path& targetDir, ModState& state) {
     }
     backToMenu(true);
 }
-void askMaterialSubpath(ModState& state) {
-    voersieInputEmpty("\n\nEnter the path where you wish your materials would be\n(e.g. Author228/Mario/Skin1 or VoersieDEV/GirlsFrontline2Exilium/Alva/SSR01)\n\n> ", state.materialsRelative);
+void askMaterialSubpath(ModState& state)
+{
+    voersieInputEmpty("Enter the path where you wish your materials would be\n(e.g. Author228/Mario/Skin1 or VoersieDEV/GirlsFrontline2Exilium/Alva/SSR01)\n\n> ", state.materialsRelative);
 
     if (!state.materialsRelative.empty()) {
         std::replace(state.materialsRelative.begin(), state.materialsRelative.end(), '\\', '/');
@@ -247,7 +330,6 @@ void askMaterialSubpath(ModState& state) {
         state.materialsRelative = "survivors/" + toLower(state.charName);
     }
 }
-
 // Функции главного меню
 void lookUp()
 {
@@ -273,7 +355,8 @@ void lookUp()
     backToMenu(true);
 }
 
-void createFolders(ModState& state) {
+void createFolders(ModState& state)
+{
     ensureNames(state);
 
     if (state.materialsRelative.empty()) {
@@ -281,7 +364,7 @@ void createFolders(ModState& state) {
     }
 
     if (state.materialsRelative.empty()) {
-        std::cout << "CyKa TbI KoH4eHHaJI.\n";
+        std::cout << "Materials subpath name resulted in being empty.\n\ns";
         return;
     }
 
@@ -335,12 +418,13 @@ void createFolders(ModState& state) {
         voersieCreateFolder(pathArms);
     }
 
-    std::cout << "\n\n[SUCCESS] Sturcture is completely ready in " << state.folderName;
+    std::cout << "\n[SUCCESS] Sturcture is completely ready in " << state.folderName;
 
     backToMenu(true);
 }
 
-void changeNames(ModState& state, bool ensureOrNot) {
+void changeNames(ModState& state, bool ensureOrNot)
+{
     /* Как раз использование того самого укоротителя, 
     Чтобы по триллиарду раз не прописывать одно и то же 
     В виде длинной строки. Использование: ("Строка выводящая: ", Что_Меняем).*/
@@ -348,21 +432,23 @@ void changeNames(ModState& state, bool ensureOrNot) {
     voersieInputEmpty("Enter the character name you're replacing: ", state.replaceName);
 
     state.folderName = state.charName + "_" + state.replaceName;
-    std::cout << "\n[SUCCESS] The mod name now is: " << state.folderName;
+    clearConsole();
+    std::cout << "[SUCCESS] The mod name now is: " << state.folderName << "\n";
 
     if (ensureOrNot == true) {
         backToMenu(true);
     }
 }
 // Функции второго меню
-void modMenu(ModState& state) {
+void modMenu(ModState& state)
+{
     fs::path innerFolder = "Placeholder";
 
     if (state.folderName.empty()) {
-        modSelector();
+        modSelector(state);
     }
     if (state.folderName.empty()) {
-        std::cout << "Mod wasn't selected\n";
+        std::cout << "\nMod wasn't selected\n";
         return;
     }
 
@@ -419,10 +505,32 @@ void modMenu(ModState& state) {
         std::cout << "\n\n> ";
         std::string menuChoice;
         std::getline(std::cin, menuChoice);
+        clearConsole();
+
+        if (menuChoice == "1") {
+            std::cout << "No use yet";
+            backToMenu(false);
+            continue;
+        } else if (menuChoice == "0") {
+            std::cout << "Returning...";
+            std::this_thread::sleep_for(1s);
+            clearConsole();
+            return;
+        } else if (menuChoice == "9") {
+            clearConsole();
+            modSelector(state);
+            continue;
+        } else {
+            clearConsole();
+            std::cout << "No use yet";
+            backToMenu(false);
+            continue;
+        }
     }
 }
 
-void modSelector(ModState& state) {
+void modSelector(ModState& state)
+{
     if (!fs::exists(state.MODS_PATH)) {
         std::cout << "\n[ERROR] Source mods files folder can't be found";
         return;
@@ -451,7 +559,7 @@ void modSelector(ModState& state) {
 
         std::erase(targetDir, ' ');
 
-        if (validTargets.contains(targetDir)){
+        if (validTargets.contains(toLower(targetDir))){
             subDirs.push_back(dirName);
         }
     }
@@ -459,21 +567,84 @@ void modSelector(ModState& state) {
     std::sort(subDirs.begin(), subDirs.end());
 
     if (subDirs.empty()) {
-        std::cout << "\n\n[INFO] There's no mod in the folder yet";
+        std::cout << "\n[INFO] There's no mod in the folder yet";
         backToMenu(true);
         return;
     }
 
-    std::cout << "\n\nAvailable mods for work with:";
+    std::cout << "\nAvailable mods for work with:\n";
 
-    for (const auto& entry : subDirs) {
-        size_t underscorePos = entry.find("_");
-        std::string charName = entry.substr(0, underscorePos);
-        std::string replaceName = entry.substr(underscorePos + 1);
-        bool isEveryone = (toLower(replaceName) == "everyone");
+    for (size_t i = 0; i < subDirs.size(); ++i) {
+        size_t underscorePos = subDirs[i].find('_');
+        std::string cName = subDirs[i].substr(0, underscorePos);
+        std::string rName = subDirs[i].substr(underscorePos + 1);
+        std::string targetLabel = (toLower(rName) == "everyone") ? "everyone" : rName;
 
-        if (isEveryone == true) {
+        std::cout << (i + 1) << " - " << cName << " replaces " << targetLabel << "\n";
+    }
 
+    std::string rawChoice;
+    std::cout << "\nSelect the mod number (Default - 1): ";
+    std::getline(std::cin, rawChoice);
+    std::erase(rawChoice, ' ');
+
+    size_t choice = 0;
+    if (!rawChoice.empty()) {
+        try {
+            int parsed = std::stoi(rawChoice);
+            if (parsed < 1 || parsed > static_cast<int>(subDirs.size())) {
+                std::cout << "[ERROR] Invalid number.\n";
+                backToMenu(true);
+                return;
+            }
+            choice = static_cast<size_t>(parsed - 1);
+        } catch (const std::exception&) {
+            std::cout << "[ERROR] You've entered NOT the number.\n";
+            backToMenu(true);
+            return;
         }
     }
+
+    state.folderName = subDirs[choice];
+    size_t pos = state.folderName.find('_');
+    state.charName = state.folderName.substr(0, pos);
+    state.replaceName = state.folderName.substr(pos + 1);
+    state.materialsRelative = "";
+
+    backToMenu(false);
+}
+
+std::set<std::string> inspectSMD(const fs::path& smdPath) {
+    std::set<std::string> materials = {};
+    std::string matName;
+    bool inTriangles = false;
+    int lineIndex = 0;
+
+    std::ifstream smdFile(smdPath);
+    std::string line;
+    while (std::getline(smdFile, line)) {
+        while (!line.empty() && std::isspace(static_cast<unsigned char>(line.front()))) line.erase(0, 1);
+        while (!line.empty() && std::isspace(static_cast<unsigned char>(line.back()))) line.pop_back();
+
+        if (line.empty()) {
+            continue;
+        }
+
+        if (line == "triangles") {
+            inTriangles = true;
+            continue;
+        } else if (line == "end" && inTriangles == true) {
+            break;
+        }
+
+        if (inTriangles == true) {
+            if (lineIndex % 4 == 0) {
+                matName = fs::path(line).stem().string();
+                materials.insert(matName);
+            }
+            lineIndex += 1;
+        }
+    }
+
+    return materials;
 }
